@@ -52,6 +52,41 @@ def test_money_workspace_with_demo_statement(monkeypatch, tmp_path):
     assert any("Recurring" in s.value for s in at.subheader)
 
 
+def test_private_mode_never_falls_back_to_cloud(monkeypatch, tmp_path):
+    # Private mode is a promise (U3.2/U3.3): with Ollama not running and a Gemini key configured, every
+    # workspace must show the setup message and must not create or call the cloud model.
+    from finlens import llm as llm_mod
+
+    class NoCloud:
+        def __init__(self, *a, **k):
+            raise AssertionError("Gemini was used in private mode")
+
+    monkeypatch.setattr(llm_mod, "GeminiLLM", NoCloud)
+    monkeypatch.setattr(llm_mod.OllamaLLM, "status",
+                        staticmethod(lambda *a, **k: (False, "Ollama isn't running. Run `ollama pull qwen2.5:7b`.")))
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "configured-but-must-not-be-used")
+    monkeypatch.setattr(config, "SAMPLES_DIR", tmp_path)
+
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.sidebar.radio[0].set_value("🔒 Private (local AI)").run()
+    assert not at.exception, at.exception
+    assert any("ollama pull" in e.value for e in at.sidebar.error)
+
+    at.sidebar.radio[2].set_value("SEC 10-K by ticker").run()
+    at.sidebar.text_input[0].input("AAPL").run()
+    assert next(b for b in at.sidebar.button if "10-K" in b.label).disabled   # can't start a cloud analysis
+
+    at.sidebar.radio[1].set_value("💬 Finance assistant").run()
+    assert not at.exception, at.exception
+    assert any("needs an AI" in i.value for i in at.info)
+
+    at.sidebar.radio[1].set_value("💳 My money").run()
+    next(b for b in at.button if "demo statement" in b.label).click().run()
+    assert not at.exception, at.exception
+    assert any(m.label == "Income" for m in at.metric)                       # rules-only, nothing sent anywhere
+    assert "llm_cloud" not in at.session_state
+
+
 def test_assistant_workspace_without_ai(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "GEMINI_API_KEY", "")
     monkeypatch.setattr(config, "SAMPLES_DIR", tmp_path)
