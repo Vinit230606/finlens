@@ -150,6 +150,23 @@ def test_total_equity_prefers_equity_including_nci():
     assert ground_truth(parse_filing(parent_only))["total_equity"] == 25000000000.0
 
 
+def test_answer_key_override_reading(tmp_path):
+    # India-first F6.1 / design §7: '#' comment lines are skipped, and hand-checked rows override the XBRL
+    # truth for that symbol (the merge is the same expression run_eval_india.main uses). Fictional values.
+    from eval.run_eval_india import read_rows
+
+    root = Path(__file__).resolve().parent.parent
+    assert read_rows(root / "eval" / "india_answer_key.csv") == []      # template: comments only
+    assert read_rows(root / "eval" / "india_cases.csv") == []
+    key = tmp_path / "key.csv"
+    key.write_text("symbol,metric,value_rupees\n# a comment\nexmp,revenue,48126000000\nEXMP,cash,1200000000\n"
+                   "OTHER,revenue,1\n", encoding="utf-8")
+    overrides = {(r["symbol"].upper(), r["metric"]): float(r["value_rupees"]) for r in read_rows(key)}
+    truth = {"revenue": 48000000000.0, "total_assets": 59402000000.0}         # from XBRL
+    truth.update({m: v for (s, m), v in overrides.items() if s == "EXMP"})
+    assert truth == {"revenue": 48126000000.0, "total_assets": 59402000000.0, "cash": 1200000000.0}
+
+
 def test_concept_map_covers_all_metrics():
     from finlens.extraction import METRICS
     assert set(CONCEPTS) == set(METRICS)
