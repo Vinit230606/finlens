@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ix="http://www.xbrl.org/2013/inlineXBRL"
+      xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:xbrldi="http://xbrl.org/2006/xbrldi"
+      xmlns:in-capmkt="http://www.sebi.gov.in/xbrl/example" xmlns:ixt="http://www.xbrl.org/inlineXBRL/transformation/2020-02-12">
+<head><title>FICTIONAL test filing: Example Textiles Ltd</title></head>
+<body>
+<div style="display:none"><ix:header><ix:resources>
+  <xbrli:context id="FY"><xbrli:entity><xbrli:identifier scheme="x">EXAMPLE</xbrli:identifier></xbrli:entity>
+    <xbrli:period><xbrli:startDate>2024-04-01</xbrli:startDate><xbrli:endDate>2025-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+  <xbrli:context id="PY"><xbrli:entity><xbrli:identifier scheme="x">EXAMPLE</xbrli:identifier></xbrli:entity>
+    <xbrli:period><xbrli:startDate>2023-04-01</xbrli:startDate><xbrli:endDate>2024-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+  <xbrli:context id="Q4"><xbrli:entity><xbrli:identifier scheme="x">EXAMPLE</xbrli:identifier></xbrli:entity>
+    <xbrli:period><xbrli:startDate>2025-01-01</xbrli:startDate><xbrli:endDate>2025-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+  <xbrli:context id="YE"><xbrli:entity><xbrli:identifier scheme="x">EXAMPLE</xbrli:identifier></xbrli:entity>
+    <xbrli:period><xbrli:instant>2025-03-31</xbrli:instant></xbrli:period></xbrli:context>
+  <xbrli:context id="FY_SEG"><xbrli:entity><xbrli:identifier scheme="x">EXAMPLE</xbrli:identifier>
+    <xbrli:segment><xbrldi:explicitMember dimension="in-capmkt:SegmentsAxis">in-capmkt:TextilesMember</xbrldi:explicitMember></xbrli:segment></xbrli:entity>
+    <xbrli:period><xbrli:startDate>2024-04-01</xbrli:startDate><xbrli:endDate>2025-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+</ix:resources></ix:header></div>
+<table>
+<tr><td>Nature of report</td><td><ix:nonNumeric name="in-capmkt:NatureOfReportStandaloneConsolidated" contextRef="FY">Consolidated</ix:nonNumeric></td></tr>
+<tr><td>Date of end of financial year</td><td><ix:nonNumeric name="in-capmkt:DateOfEndOfFinancialYear" contextRef="FY">31-03-2025</ix:nonNumeric></td></tr>
+<tr><td>Level of rounding</td><td><ix:nonNumeric name="in-capmkt:LevelOfRoundingUsedInFinancialResults" contextRef="FY">Lakhs</ix:nonNumeric></td></tr>
+<tr><td>Revenue from operations (Q4)</td><td><ix:nonFraction name="in-capmkt:RevenueFromOperations" contextRef="Q4" unitRef="INR" decimals="-5" scale="5" format="ixt:num-dot-decimal">1,25,000.00</ix:nonFraction></td></tr>
+<tr><td>Revenue from operations (FY)</td><td><ix:nonFraction name="in-capmkt:RevenueFromOperations" contextRef="FY" unitRef="INR" decimals="-5" scale="5" format="ixt:num-dot-decimal">4,81,260.00</ix:nonFraction></td></tr>
+<tr><td>Revenue from operations (segment)</td><td><ix:nonFraction name="in-capmkt:RevenueFromOperations" contextRef="FY_SEG" unitRef="INR" decimals="-5" scale="5" format="ixt:num-dot-decimal">3,00,000.00</ix:nonFraction></td></tr>
+<tr><td>Revenue from operations (PY)</td><td><ix:nonFraction name="in-capmkt:RevenueFromOperations" contextRef="PY" unitRef="INR" decimals="-5" scale="5" format="ixt:num-dot-decimal">4,20,530.00</ix:nonFraction></td></tr>
+<tr><td>Profit for the period</td><td><ix:nonFraction name="in-capmkt:ProfitLossForPeriod" contextRef="FY" unitRef="INR" decimals="-5" scale="5" format="ixt:num-dot-decimal">38,640.00</ix:nonFraction></td></tr>
+<tr><td>Diluted EPS</td><td><ix:nonFraction name="in-capmkt:DilutedEarningsLossPerShareFromContinuingAndDiscontinuedOperations" contextRef="FY" unitRef="INRPerShare" decimals="2" format="ixt:num-dot-decimal">24.15</ix:nonFraction></td></tr>
+<tr><td>Total assets</td><td><ix:nonFraction name="in-capmkt:Assets" contextRef="YE" unitRef="INR" decimals="-5" scale="5" format="ixt:num-dot-decimal">5,94,020.00</ix:nonFraction></td></tr>
+<tr><td>Total equity</td><td><ix:nonFraction name="in-capmkt:Equity" contextRef="YE" unitRef="INR" decimals="-5" scale="5" format="ixt:num-dot-decimal">2,61,580.00</ix:nonFraction></td></tr>
+<tr><td>Purchase of PPE</td><td><ix:nonFraction name="in-capmkt:PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities" contextRef="FY" unitRef="INR" decimals="-5" scale="5" sign="-" format="ixt:num-dot-decimal">29,840.00</ix:nonFraction></td></tr>
+<tr><td>Exceptional items</td><td><ix:nonFraction name="in-capmkt:ExceptionalItemsBeforeTax" contextRef="FY" unitRef="INR" decimals="-5" scale="5" format="ixt:fixed-zero">-</ix:nonFraction></td></tr>
+</table>
+</body></html>

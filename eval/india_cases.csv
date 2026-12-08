@@ -1,0 +1,6 @@
+symbol,to_year,annual_report,results_xbrl
+# One row per company. annual_report: "nse" (download from NSE) or a path to the PDF in reports/.
+# results_xbrl: path or URL of the CONSOLIDATED year-end "Integrated Filing - Financials" iXBRL page
+#   (NSE → Corporate Filings → Integrated Filing - Financials → the April-May filing → XBRL link).
+# Example (fill in real values, then delete the leading '#'):
+# TCS,2025,nse,https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_XXXXX_iXBRL_WEB.html
