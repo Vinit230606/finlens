@@ -292,6 +292,9 @@ def page_reports() -> None:
     mm, rm = metric_map(analysis), ratio_map(analysis)
 
     st.header(analysis["title"])
+    if analysis.get("company_type") == "financial":
+        st.warning("This looks like a bank, NBFC or insurer. FinLens is tuned for non-financial companies, so "
+                   "some figures (e.g. revenue, operating cash flow) may be missing or defined differently.")
     retrieval = run.get("retrieval_mode", "?")
     if run.get("retrieval_note"):
         retrieval += f" ({run['retrieval_note']})"
