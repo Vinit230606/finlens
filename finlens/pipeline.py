@@ -23,11 +23,13 @@ from .retrieval import Retriever
 def build_retriever(doc: Document, llm=None, vectors: np.ndarray | None = None,
                     max_embed_chunks: int | None = None) -> Retriever:
     """max_embed_chunks: skip embeddings (BM25 only) for documents with more chunks than this.
-    The app passes the per-minute embedding quota so visitors don't wait for a call that will fail."""
+    The app passes the per-minute embedding quota so visitors don't wait for a call that will fail.
+    It's a Gemini free-tier limit, so it doesn't apply to a local (private) model."""
     embedder, note = None, ""
     if llm is not None and config.USE_EMBEDDINGS and hasattr(llm, "embed"):
         embedder = llm.embed
-        if vectors is None and max_embed_chunks is not None and len(doc.chunks) > max_embed_chunks:
+        if (vectors is None and max_embed_chunks is not None and not getattr(llm, "private", False)
+                and len(doc.chunks) > max_embed_chunks):
             embedder = None
             note = (f"{len(doc.chunks)} chunks exceeds the embedding quota of {max_embed_chunks}/min "
                     f"for live analyses")
@@ -101,6 +103,7 @@ def analyze(doc: Document, llm, retriever: Retriever | None = None, progress=Non
         "run": {
             "retrieval_mode": retriever.mode,
             "retrieval_note": getattr(retriever, "note", ""),
+            "embed_backend": "private" if getattr(llm, "private", False) else "cloud",
             "llm_calls": getattr(llm, "calls", 0) - calls_before,
             "model": getattr(llm, "last_model", ""),
             "seconds": round(time.perf_counter() - t0, 1),

@@ -68,6 +68,7 @@ def _is_per_minute_quota(e: Exception) -> bool:
 
 
 class GeminiLLM:
+    private = False
     QUOTA_WAIT_S = 61.0      # per-minute quota windows reset after a minute
     MAX_QUOTA_WAITS = 5      # per batch; then give up (e.g. the daily quota is gone)
 
@@ -178,3 +179,95 @@ class GeminiLLM:
         arr = np.asarray(vectors, dtype=np.float32)
         norms = np.linalg.norm(arr, axis=1, keepdims=True)
         return arr / np.clip(norms, 1e-8, None)
+
+
+# ==========================================================================
+# Private mode: local model via Ollama's HTTP API (no data leaves the machine)
+# ==========================================================================
+class OllamaLLM:
+    """Same interface as GeminiLLM, backed by a local Ollama server."""
+
+    private = True
+
+    def __init__(self, host: str | None = None, model: str | None = None, embed_model: str | None = None,
+                 budget: Budget | None = None, timeout: int = 600):
+        self.host = (host or config.OLLAMA_HOST).rstrip("/")
+        self.model = model or config.OLLAMA_MODEL
+        self.embed_model = embed_model or config.OLLAMA_EMBED_MODEL
+        self.budget = budget
+        self.timeout = timeout
+        self.calls = 0
+        self.last_model = self.model
+
+    # -- availability -------------------------------------------------------
+    @staticmethod
+    def status(host: str | None = None, model: str | None = None) -> tuple[bool, str]:
+        """(ok, message). Checks the server is running and the chat model is pulled."""
+        import requests
+
+        host = (host or config.OLLAMA_HOST).rstrip("/")
+        model = model or config.OLLAMA_MODEL
+        try:
+            r = requests.get(f"{host}/api/tags", timeout=1.5)
+            r.raise_for_status()
+        except Exception:
+            return False, (f"Ollama isn't running at {host}. Install it from ollama.com, then run "
+                           f"`ollama pull {model}` and `ollama pull {config.OLLAMA_EMBED_MODEL}`.")
+        names = {m.get("name", "") for m in r.json().get("models", [])}
+        if model not in names and f"{model}:latest" not in names:
+            return False, f"Ollama is running but the model isn't downloaded. Run `ollama pull {model}`."
+        return True, f"Local model {model} ready"
+
+    # -- calls ----------------------------------------------------------------
+    def _post(self, path: str, payload: dict) -> dict:
+        import requests
+
+        try:
+            r = requests.post(f"{self.host}{path}", json=payload, timeout=self.timeout)
+        except Exception as e:
+            raise LLMError(f"Couldn't reach the local model at {self.host}: {e}") from e
+        if r.status_code != 200:
+            raise LLMError(f"Local model error ({r.status_code}): {r.text[:300]}")
+        return r.json()
+
+    def json(self, prompt: str, schema: type[T], system: str | None = None, temperature: float = 0.1) -> T:
+        import json as _json
+
+        schema_json = schema.model_json_schema()
+        messages = []
+        if system:
+            messages.append({"role": "system", "content": system})
+        # Small models follow the format better when they also see the schema.
+        messages.append({"role": "user", "content": f"{prompt}\n\nRespond ONLY with JSON matching this schema:\n"
+                                                    f"{_json.dumps(schema_json)}"})
+        payload = {"model": self.model, "messages": messages, "format": schema_json, "stream": False,
+                   "options": {"temperature": temperature, "num_ctx": config.OLLAMA_NUM_CTX}}
+        for attempt in range(2):
+            if self.budget:
+                self.budget.consume()
+            self.calls += 1
+            content = self._post("/api/chat", payload).get("message", {}).get("content", "")
+            try:
+                return schema.model_validate_json(content)
+            except ValidationError:
+                if attempt == 1:
+                    raise LLMError("The local model returned malformed JSON twice.")
+        raise LLMError("unreachable")
+
+    def embed(self, texts: list[str], task: str = "RETRIEVAL_DOCUMENT", dim: int = 768) -> np.ndarray:
+        prefix = ""
+        if "nomic" in self.embed_model:  # nomic-embed-text expects task prefixes
+            prefix = "search_query: " if task == "RETRIEVAL_QUERY" else "search_document: "
+        vectors: list[list[float]] = []
+        for i in range(0, len(texts), 64):
+            batch = [prefix + t[:6000] for t in texts[i:i + 64]]
+            vectors.extend(self._post("/api/embed", {"model": self.embed_model, "input": batch})["embeddings"])
+        arr = np.asarray(vectors, dtype=np.float32)
+        return arr / np.clip(np.linalg.norm(arr, axis=1, keepdims=True), 1e-8, None)
+
+
+def make_llm(mode: str, budget: Budget | None = None):
+    """'private' -> local Ollama model; anything else -> Gemini (cloud)."""
+    if mode == "private":
+        return OllamaLLM(budget=budget)
+    return GeminiLLM(budget=budget)
