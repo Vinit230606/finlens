@@ -130,3 +130,40 @@ coverage 100%. The one miss is KO total equity: the extractor took "Total Equity
 noncontrolling interests, while XBRL `StockholdersEquity` is the parent-only 32,169. The value is correct on the
 page but is a different concept from the ground truth. This is left for task 5.2, because switching to the
 parent-only value would break Assets = Liabilities + Equity for companies with noncontrolling interests.
+
+## Run 4: Excel model on AAPL (upgrade task 3.1)
+
+Full statements added to the cached AAPL analysis, the same step as the app's "Add full statements" button:
+3 calls on `gemini-3.5-flash-lite` (fallback), 105.1 s. Workbook: `reports/FinLens model - AAPL.xlsx` (git-ignored).
+
+| Statement | Lines | Values | Verified |
+|---|---|---|---|
+| Income statement (p. 39) | 24 | 38 | 38 |
+| Balance sheet (p. 40) | 36 | 56 | 56 |
+| Cash flow (p. 41) | 33 | 56 | 55, then **56 after fix 8** |
+
+**Fix 8: dash values marked red.** On p. 41 the row is `Proceeds from issuance of term debt, net | — | 4,481`.
+The AI transcribed the "—" correctly, but `parse_number("—")` returns 0, which isn't written on the page, so the
+cell was marked red. Dash cells are now checked against the row itself: the cell in that column position must be
+a dash. If the AI writes "—" where the page prints a number, the cell is still marked red. Regression test:
+`test_dash_values_checked_against_their_row`.
+
+**Workbook checks (scripted, no Excel needed):**
+- 9 sheets, 104 formulas, 241 cell references; every reference points at an existing sheet; no error text.
+- Key Figures: all 10 values equal the verified figures (in USD millions), in blue font; nothing unverified is written in.
+- Every formula evaluated with a small evaluator (IF, OR, AND, IFERROR, ABS, ISNUMBER, N, SUM): **0 errors**.
+  All 10 ratios on the Ratios sheet equal the ratios computed in Python; balance check = 0.
+- Yellow driver test: Projections D6 (FY2027E revenue growth) changed from 15.1% to 5%, and FY2027E revenue went to
+  502,775.7 (= 478,834 × 1.05). The later years follow.
+- 5 lines checked against the 10-K page text (all verified on page):
+
+| Statement | Line | FY2026 | FY2025 | Page |
+|---|---|---|---|---|
+| Income | Total net sales | 478,834 | 416,161 | 39 |
+| Income | Research and development | 45,765 | 34,550 | 39 |
+| Balance | Inventories | 14,541 | 5,718 | 40 |
+| Balance | Commercial paper | 1,997 | 7,979 | 40 |
+| Cash flow | Payments for dividends and dividend equivalents | (15,721) | (15,421) | 41 |
+
+- To do by hand: open the file in Excel or Google Sheets, confirm no `#` errors after recalculation, change a
+  yellow driver. The automated LibreOffice recalculation test is skipped because LibreOffice isn't installed.
