@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 from finlens.extraction import ExtractedFigure, StatementExtraction  # noqa: E402
 from finlens.insights import FlagOut, FlagsOut, InsightOut, SummaryOut  # noqa: E402
 from finlens.qa import AnswerOut  # noqa: E402
+from finlens.statements import LineOut, StatementOut  # noqa: E402
 
 PAGES = [
     "Example Corp (fictional) Annual Report 2024\nLetter to shareholders\nWe had a solid year.",
@@ -123,6 +124,30 @@ FLAGS = FlagsOut(flags=[
 ])
 
 
+def L(label, cur=None, pri=None, page=None, kind="item"):
+    return LineOut(label=label, current_value=cur, prior_value=pri, page=page, kind=kind)
+
+
+FULL_STATEMENTS = {
+    "income": StatementOut(found=True, unit="millions", currency="USD", current_period="FY2024",
+                           prior_period="FY2023", lines=[
+        L("Total revenue", "1,250.0", "1,100.0", 3), L("Cost of revenue", "(500.0)", "(460.0)", 3),
+        L("Operating income", "300.0", "240.0", 3, "total"), L("Net income", "210.0", "168.0", 3, "total"),
+        L("Diluted earnings per share", "2.10", "1.68", 3)]),
+    "balance": StatementOut(found=True, unit="millions", currency="USD", current_period="FY2024",
+                            prior_period="FY2023", lines=[
+        L("Assets", kind="header"), L("Cash and cash equivalents", "400.0", "350.0", 4),
+        L("Total assets", "3,000.0", "2,700.0", 4, "total"),
+        # wrong transcription: 1,850.0 is not on the page
+        L("Total liabilities", "1,850.0", "1,650.0", 4, "total"),
+        L("Total stockholders' equity", "1,200.0", "1,050.0", 4, "total")]),
+    "cashflow": StatementOut(found=True, unit="millions", currency="USD", current_period="FY2024",
+                             prior_period="FY2023", lines=[
+        L("Net cash provided by operating activities", "320.0", "260.0", 4),   # wrong page cited
+        L("Purchases of property and equipment", "(90.0)", "(80.0)", 5)]),
+}
+
+
 class FakeLLM:
     """Returns scripted outputs by schema; records prompts."""
 
@@ -146,6 +171,12 @@ class FakeLLM:
             return SUMMARY.model_copy(deep=True)
         if schema is FlagsOut:
             return FLAGS.model_copy(deep=True)
+        if schema is StatementOut:
+            for group, key in (("income", "income statement"), ("balance", "balance sheet"),
+                               ("cashflow", "cash flow statement")):
+                if f"consolidated {key}" in prompt:
+                    return FULL_STATEMENTS[group].model_copy(deep=True)
+            raise AssertionError("unknown statement")
         if schema is AnswerOut:
             return AnswerOut(answer=self.answer, cited_pages=[3, 9], answerable=True)
         raise AssertionError(f"unexpected schema {schema}")
