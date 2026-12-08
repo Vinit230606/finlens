@@ -46,6 +46,28 @@ def test_running_text_mentions_are_not_statement_headings():
     assert consolidated_statement_pages(doc, "income") == []
 
 
+def test_table_of_contents_entries_are_not_statement_headings():
+    # Regression (JNJ 10-K): contents lines like "Consolidated statements of cash flows | 47" counted as headings,
+    # so the contents page and the page after it were sent instead of the statements (EPS, operating cash flow
+    # and capex were missed).
+    from finlens.documents import Document, Page
+
+    doc = Document(doc_id="t", title="t", source="sec-10k", pages=[
+        Page(1, "Consolidated statements of earnings | 44\nConsolidated statements of cash flows | 47"),
+        Page(2, "Consolidated Statements of Cash Flows\nNet cash flows from operating activities | 24,530"),
+    ])
+    assert consolidated_statement_pages(doc, "cashflow") == [2]
+    assert consolidated_statement_pages(doc, "income") == []
+
+
+def test_without_headings_the_page_before_the_top_hit_is_sent():
+    # Regression (MSFT 10-K): "CASH FLOWS STATEMENTS" starts near the end of p. 52 and continues on p. 53;
+    # retrieval ranked p. 53 first, so "Net cash from operations" on p. 52 was never seen.
+    doc = load_pdf(make_pdf(["Notes", "Cash flows statements\nNet cash from operations | 182,935",
+                             "Additions to property and equipment | (115,948)", "Other"]), "No headings (fictional)")
+    assert prefer_consolidated("cashflow", [3, 4], doc, k=3) == [3, 2, 4]
+
+
 def test_no_consolidated_statements_keeps_retrieval_order():
     doc = load_pdf(make_pdf(["STATEMENT OF PROFIT AND LOSS\nRevenue | 10 | 9", "Notes"]), "Standalone-only (fictional)")
     assert prefer_consolidated("income", [2, 1], doc, k=2) == [2, 1]

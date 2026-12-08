@@ -37,9 +37,14 @@ _TAIL = r"\s*(?:$|for\s+the\s+(?:year|period|financial\s+year)|as\s+(?:at|of|on)
 HEADING_RE = {g: re.compile(rf"^\s*(?:the\s+)?consolidated\s+(?:{t}){_TAIL}", re.I) for g, t in _TITLES.items()}
 
 
+# A table-of-contents entry: the title followed only by a page number ("Consolidated statements of cash flows | 47").
+TOC_ENTRY_RE = re.compile(r"(?:\||\.{3,}|\s{2,})\s*\d{1,3}\s*$")
+
+
 def _is_heading(line: str, group: str) -> bool:
     # NFKC turns typographic ligatures back into letters: ITC's PDF prints "Proﬁt" with the 'ﬁ' ligature.
-    return len(line) <= 140 and bool(HEADING_RE[group].match(unicodedata.normalize("NFKC", line)))
+    line = unicodedata.normalize("NFKC", line)
+    return len(line) <= 140 and bool(HEADING_RE[group].match(line)) and not TOC_ENTRY_RE.search(line)
 
 
 def consolidated_statement_pages(doc: Document, group: str) -> list[int]:
@@ -57,7 +62,13 @@ def prefer_consolidated(group: str, retrieved: list[int], doc: Document, k: int 
     use those (and only add standalone/other pages if there aren't enough)."""
     cons = consolidated_statement_pages(doc, group)
     if not cons:
-        return retrieved[:k]
+        # No consolidated heading to anchor on (e.g. Microsoft's "CASH FLOWS STATEMENTS"). A statement that
+        # starts near the end of a page ranks on its CONTINUATION page, so also send the page before the top hit.
+        out = list(retrieved[:1])
+        if retrieved and doc.page(retrieved[0] - 1) and retrieved[0] - 1 not in retrieved[:k]:
+            out.append(retrieved[0] - 1)
+        out += [p for p in retrieved[1:] if p not in out]
+        return out[:k]
     ranked = [p for p in retrieved if p in cons] + [p for p in cons if p not in retrieved]
     # a statement often continues on the next page without repeating the heading
     with_next = []
