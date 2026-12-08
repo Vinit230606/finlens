@@ -27,7 +27,7 @@ from finlens import config  # noqa: E402
 from finlens.extraction import METRICS, extract_all  # noqa: E402
 from finlens.india import NSEClient, load_nse_annual_report  # noqa: E402
 from finlens.india_xbrl import ground_truth, parse_filing  # noqa: E402
-from finlens.llm import Budget, GeminiLLM  # noqa: E402
+from finlens.llm import Budget, GeminiLLM, OllamaLLM  # noqa: E402
 from finlens.pipeline import build_retriever  # noqa: E402
 
 CACHE = ROOT / "eval" / "cache" / "india"
@@ -55,6 +55,8 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--delay", type=float, default=4.0)
     p.add_argument("--symbols", help="comma-separated subset of eval/india_cases.csv, e.g. ITC,HCLTECH")
+    p.add_argument("--mode", choices=["cloud", "private"], default="cloud",
+                   help="cloud = Gemini; private = the local Ollama model (OLLAMA_MODEL)")
     a = p.parse_args()
     cases = read_rows(ROOT / "eval" / "india_cases.csv")
     if a.symbols:
@@ -70,7 +72,14 @@ def main() -> int:
             overrides[(r["symbol"].upper(), r["metric"])] = float(r["value_rupees"])
 
     client = NSEClient(cache_dir=CACHE)
-    llm = GeminiLLM(budget=Budget(10_000), daily=None)
+    if a.mode == "private":
+        llm = OllamaLLM(budget=Budget(10_000))
+        ok, msg = OllamaLLM.status()
+        if not ok:
+            print(msg)
+            return 1
+    else:
+        llm = GeminiLLM(budget=Budget(10_000), daily=None)
     rows: list[dict] = []
     for i, case in enumerate(cases, 1):
         sym = case["symbol"].strip().upper()
@@ -105,15 +114,17 @@ def main() -> int:
     print(json.dumps(s, indent=2))
     RESULTS.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M")
-    (RESULTS / f"extraction_india_{stamp}.json").write_text(json.dumps({"summary": s, "rows": rows}, indent=1),
-                                                            encoding="utf-8")
-    md = ["# Extraction accuracy vs XBRL results filings (India)", "", f"Run {stamp} · {len(cases)} companies · ±0.5%",
+    tag = "" if a.mode == "cloud" else "private_"          # private-mode results never overwrite cloud ones
+    (RESULTS / f"extraction_india_{tag}{stamp}.json").write_text(
+        json.dumps({"summary": s, "rows": rows, "mode": a.mode, "model": llm.last_model}, indent=1), encoding="utf-8")
+    md = ["# Extraction accuracy vs XBRL results filings (India)", "",
+          f"Run {stamp} · {len(cases)} companies · ±0.5% · {a.mode} mode, model {llm.last_model}",
           "", "| Metric | Value |", "|---|---|"]
     md += [f"| {k} | {s[k]} |" for k in ("figures_with_ground_truth", "coverage_pct", "extraction_accuracy_pct",
                                           "verified_precision_pct", "verifier_catch_rate_pct")]
     md += ["", "| Figure | n | Accuracy % |", "|---|---|---|"]
     md += [f"| {k} | {v['n']} | {v['accuracy_pct']} |" for k, v in s["per_metric"].items()]
-    (RESULTS / "extraction_india_latest.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (RESULTS / f"extraction_india_{tag}latest.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     return 0
 
 

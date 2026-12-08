@@ -58,6 +58,11 @@ def test_private_mode_never_falls_back_to_cloud(monkeypatch, tmp_path):
             raise AssertionError("Gemini was used in private mode")
 
     monkeypatch.setattr(llm_mod, "GeminiLLM", NoCloud)
+    # The app caches private_status() for 20 s; an earlier test may have cached the REAL status (e.g. Ollama
+    # running on the developer's machine), which would hide the patched "not running" below.
+    import streamlit as st
+
+    st.cache_data.clear()
     monkeypatch.setattr(llm_mod.OllamaLLM, "status",
                         staticmethod(lambda *a, **k: (False, "Ollama isn't running. Run `ollama pull qwen2.5:7b`.")))
     monkeypatch.setattr(config, "GEMINI_API_KEY", "configured-but-must-not-be-used")
