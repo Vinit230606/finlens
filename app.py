@@ -11,7 +11,7 @@ import re
 import pandas as pd
 import streamlit as st
 
-from finlens import config, edgar
+from finlens import config, edgar, india
 from finlens.documents import Document, load_pdf
 from finlens.assistant import AssistantContext, FinanceAssistant
 from finlens.llm import Budget, BudgetExceeded, GeminiLLM, LLMError, OllamaLLM
@@ -189,7 +189,8 @@ def highlight_on_page(text: str, raw: str | None) -> str:
 def report_sidebar() -> None:
     with st.sidebar:
         llm = get_llm()
-        source = st.radio("Report source", ["Sample reports", "Upload a PDF", "SEC 10-K by ticker"])
+        source = st.radio("Report source",
+                          ["Sample reports", "Upload a PDF", "NSE company (India)", "US 10-K (SEC)"])
 
         if source == "Sample reports":
             samples = list_bundles(config.SAMPLES_DIR)
@@ -217,7 +218,34 @@ def report_sidebar() -> None:
             if llm is None:
                 st.caption("Analysing a new report needs an AI: a Gemini key (cloud) or a running local model (private).")
 
-        else:
+        elif source == "NSE company (India)":
+            symbol = st.text_input("NSE symbol", placeholder="e.g. TCS, INFY, RELIANCE, HDFCBANK").strip().upper()
+            if st.button("Find annual reports", disabled=not symbol, width="stretch"):
+                try:
+                    with st.spinner(f"Looking up {symbol} on NSE…"):
+                        st.session_state.nse_reports = (symbol, india.NSEClient(
+                            cache_dir=config.CACHE_DIR / "nse").annual_reports(symbol))
+                except india.NSEError as e:
+                    st.error(f"{e} You can download the annual report PDF from "
+                             f"[NSE]({india.manual_link(symbol)}) and use 'Upload a PDF'.")
+            found = st.session_state.get("nse_reports")
+            if found and found[0] == symbol:
+                pick = st.selectbox("Annual report", found[1],
+                                    format_func=lambda r: f"{india.fy_label(r)} · {r['company'] or symbol}")
+                if st.button("Download & analyse", type="primary", disabled=llm is None, width="stretch"):
+                    try:
+                        with st.spinner("Downloading the annual report from NSE (these can be 20-40 MB)…"):
+                            doc = india.load_nse_annual_report(symbol, pick["to_year"],
+                                                               cache_dir=config.CACHE_DIR / "nse")
+                        run_analysis(doc)
+                    except india.NSEError as e:
+                        st.error(f"{e} Download it from [NSE]({india.manual_link(symbol)}) and upload it instead.")
+                    except ValueError as e:
+                        st.error(str(e))
+            st.caption("Annual reports come straight from NSE. If NSE blocks the request (common on cloud "
+                       "servers), download the PDF from nseindia.com and upload it.")
+
+        elif source == "US 10-K (SEC)":
             ticker = st.text_input("US stock ticker", placeholder="e.g. AAPL, MSFT, KO").strip().upper()
             if st.button("Fetch latest 10-K & analyse", type="primary",
                          disabled=not ticker or llm is None, width="stretch"):
@@ -250,7 +278,7 @@ def page_reports() -> None:
         c3.markdown("**3 · Explain**  \nSummaries, red flags and answers, with every number highlighted "
                     "<span class='num-ok'>green</span> (backed by the report) or "
                     "<span class='num-bad'>red</span> (not found).", unsafe_allow_html=True)
-        st.info("👈 Pick a sample report in the sidebar, upload a PDF, or enter a US ticker.")
+        st.info("👈 Pick a sample report in the sidebar, upload a PDF, or enter an NSE symbol or a US ticker.")
         return
 
     doc: Document = st.session_state.doc

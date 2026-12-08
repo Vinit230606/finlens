@@ -68,7 +68,7 @@ def test_private_mode_never_falls_back_to_cloud(monkeypatch, tmp_path):
     assert not at.exception, at.exception
     assert any("ollama pull" in e.value for e in at.sidebar.error)
 
-    at.sidebar.radio[2].set_value("SEC 10-K by ticker").run()
+    at.sidebar.radio[2].set_value("US 10-K (SEC)").run()
     at.sidebar.text_input[0].input("AAPL").run()
     assert next(b for b in at.sidebar.button if "10-K" in b.label).disabled   # can't start a cloud analysis
 
