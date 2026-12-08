@@ -33,6 +33,13 @@ USE_EMBEDDINGS = _secret("USE_EMBEDDINGS", "true").lower() in {"1", "true", "yes
 # precompute and eval wait for the quota window instead.
 EMBED_REQUESTS_PER_MIN = int(_secret("EMBED_REQUESTS_PER_MIN", "100"))
 
+# Private mode: a local model served by Ollama (https://ollama.com). Nothing leaves the machine.
+DEFAULT_MODE = _secret("DEFAULT_MODE", "cloud").lower()          # "cloud" | "private"
+OLLAMA_HOST = _secret("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+OLLAMA_MODEL = _secret("OLLAMA_MODEL", "qwen2.5:7b")
+OLLAMA_EMBED_MODEL = _secret("OLLAMA_EMBED_MODEL", "nomic-embed-text")
+OLLAMA_NUM_CTX = int(_secret("OLLAMA_NUM_CTX", "16384"))
+
 # SEC asks every client to identify itself: "Your Name your@email.com"
 SEC_USER_AGENT = _secret("SEC_USER_AGENT", "")
 
