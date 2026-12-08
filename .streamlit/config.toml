@@ -1,0 +1,9 @@
+[server]
+maxUploadSize = 40
+
+[theme]
+primaryColor = "#0F6E56"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false

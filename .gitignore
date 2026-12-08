@@ -1,0 +1,12 @@
+.env
+.streamlit/secrets.toml
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.cache/
+eval/cache/*
+!eval/cache/.gitkeep
+eval/results/extraction_2*.json
+reports/

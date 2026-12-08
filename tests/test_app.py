@@ -1,0 +1,38 @@
+"""Smoke-test the Streamlit app headlessly with a pre-analysed sample (no API key needed)."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from streamlit.testing.v1 import AppTest
+
+from finlens import config
+from finlens.documents import load_pdf
+from finlens.pipeline import analyze, save_bundle
+
+APP = str(Path(__file__).resolve().parent.parent / "app.py")
+
+
+def test_app_landing_without_key(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "")
+    monkeypatch.setattr(config, "SAMPLES_DIR", tmp_path)
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    assert not at.exception
+    assert "trust the numbers" in at.header[0].value
+
+
+def test_app_opens_sample_and_renders_tabs(monkeypatch, tmp_path, report_pdf, fake_llm):
+    doc = load_pdf(report_pdf, "Example Corp (fictional) 2024")
+    save_bundle(tmp_path, doc, analyze(doc, fake_llm))
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "")
+    monkeypatch.setattr(config, "SAMPLES_DIR", tmp_path)
+
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at.sidebar.button[0].click().run()
+    assert not at.exception, at.exception
+    assert at.header[0].value == "Example Corp (fictional) 2024"
+    labels = [m.label for m in at.metric]
+    assert any(l.startswith("Revenue") for l in labels)
+    md = " ".join(m.value for m in at.markdown)
+    assert "num-bad" in md and "31%" in md          # the invented number is shown in red
+    assert "Patent lawsuit" in md
+    assert len(at.dataframe) >= 2

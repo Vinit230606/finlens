@@ -1,0 +1,244 @@
+"""Offline tests: no API key, no network."""
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pytest
+
+from finlens.analysis import balance_sheet_identity, compute_ratios
+from finlens.documents import chunk_pages, html_to_text, load_html, load_pdf, split_into_pages
+from finlens.edgar import ground_truth, latest_10k
+from finlens.llm import Budget, BudgetExceeded
+from finlens.numbers import find_numbers, human, parse_number
+from finlens.pipeline import analyze, build_retriever, list_bundles, load_bundle, save_bundle
+from finlens.qa import answer_question
+from finlens.retrieval import Retriever
+from finlens.verification import build_pool, check_text, highlight_html, verify_quote, verify_value_on_page
+
+
+# --------------------------------------------------------------------------
+# numbers
+# --------------------------------------------------------------------------
+@pytest.mark.parametrize("text,expected", [
+    ("394,328", 394328.0), ("(1,234.5)", -1234.5), ("₹ 12,34,567", 1234567.0),
+    ("—", 0.0), ("Rs. 5,000", 5000.0), ("-45.2", -45.2), (None, None), ("n/a", None),
+])
+def test_parse_number(text, expected):
+    assert parse_number(text) == expected
+
+
+def test_find_numbers_scales_percent_years():
+    ms = {m.raw: m for m in find_numbers("Revenue $394.3 billion, up 2.8% in 2024; ₹1,234 crore; 3 risks")}
+    assert ms["$394.3 billion"].value == pytest.approx(394.3e9)
+    assert ms["2.8%"].is_percent
+    assert ms["2024"].is_year and not ms["2024"].is_financial
+    assert ms["₹1,234 crore"].value == pytest.approx(1.234e10)
+    assert not ms["3"].is_financial
+
+
+def test_human_format():
+    assert human(394.328e9, "USD") == "$394.33B"
+    assert human(1.2345e10, "INR") == "₹1,234.5 Cr"
+    assert human(6.11, "USD", per_share=True) == "$6.11/share"
+    assert human(None) == "—"
+
+
+# --------------------------------------------------------------------------
+# documents
+# --------------------------------------------------------------------------
+def test_load_pdf_pages(report_pdf):
+    doc = load_pdf(report_pdf, "Example")
+    assert len(doc.pages) == 6
+    assert "Total revenue" in doc.page(3).text
+    assert all(c.page in range(1, 7) for c in doc.chunks)
+    assert doc.doc_id == load_pdf(report_pdf, "x").doc_id  # stable hash
+
+
+def test_html_loader_tables_and_hidden_xbrl():
+    html = """<html><body><div style="display:none">ix hidden 999,999</div>
+    <p>Item 7. Management's Discussion</p>
+    <table><tr><td>Total net sales</td><td>$</td><td>394,328</td><td>$</td><td>383,285</td></tr></table>
+    </body></html>"""
+    text = html_to_text(html)
+    assert "999,999" not in text
+    assert "Total net sales | 394,328 | 383,285" in text
+    doc = load_html(html, "t")
+    assert "Item 7" in doc.pages[0].label
+
+
+def test_split_pages_and_chunks():
+    pages = split_into_pages("\n".join(f"line {i} " + "x" * 90 for i in range(200)), target_chars=3000)
+    assert len(pages) >= 6 and all(len(p.text) <= 3200 for p in pages)
+    chunks = chunk_pages(pages, size=500, overlap=100)
+    assert {c.page for c in chunks} == {p.number for p in pages}
+
+
+# --------------------------------------------------------------------------
+# verification
+# --------------------------------------------------------------------------
+def test_verify_value_statuses(report_pdf):
+    doc = load_pdf(report_pdf, "Example")
+    assert verify_value_on_page(1250.0, 3, doc) == ("verified", 3)
+    assert verify_value_on_page(320.0, 3, doc) == ("relocated", 5)
+    assert verify_value_on_page(450.0, 4, doc) == ("unverified", 4)
+    assert verify_value_on_page(None, 4, doc) == ("missing", None)
+
+
+def test_verify_quote_fuzzy():
+    page = "The Company is a defendant in a patent lawsuit filed by a competitor seeking damages of $75 million."
+    assert verify_quote("defendant in a patent lawsuit filed by a competitor", page)
+    assert verify_quote("The company is a defendant in a patent law suit filed by a competitor", page)
+    assert not verify_quote("substantial doubt about ability to continue as a going concern", page)
+    assert not verify_quote("seeking damages of $95 million", page)   # right words, wrong number
+
+
+def test_check_text_against_pool():
+    pool = build_pool(["Total revenue | 1,250.0 | 1,100.0 (in millions)"], figures=[210e6],
+                      ratios=[(0.24, "%"), (1.52, "x")])
+    checks = {c.raw: c for c in check_text(
+        "Revenue was $1.25 billion [p. 3], net income $210 million, margin 24.0%, debt up 31%, OCF 1.52x.",
+        pool)}
+    assert checks["$1.25 billion"].verified
+    assert checks["$210 million"].verified
+    assert checks["24.0%"].verified
+    assert not checks["31%"].verified
+    assert "3" not in checks  # page citation skipped
+    html = highlight_html("debt up 31%", check_text("debt up 31%", pool))
+    assert 'class="num-bad"' in html
+
+
+def test_rounding_tolerance():
+    pool = build_pool(["Total net sales 394,328 (in millions)"])
+    ok = {c.raw: c.verified for c in check_text("Sales of $394.3 billion or $394 billion; not $401 billion", pool)}
+    assert ok == {"$394.3 billion": True, "$394 billion": True, "$401 billion": False}
+
+
+# --------------------------------------------------------------------------
+# retrieval
+# --------------------------------------------------------------------------
+def test_bm25_finds_statement_pages(report_pdf):
+    doc = load_pdf(report_pdf, "Example")
+    r = Retriever(doc.chunks)
+    assert r.mode == "bm25"
+    assert r.search_pages(["consolidated balance sheets total assets total liabilities"], k_pages=1) == [4]
+
+
+def test_hybrid_with_fake_embedder(report_pdf):
+    doc = load_pdf(report_pdf, "Example")
+
+    legal = ("lawsuit", "legal", "dispute", "litigation", "defendant")
+
+    def embed(texts, task):  # toy "semantic" space: legal-ness vs everything else
+        v = np.array([[sum(t.lower().count(w) for w in legal) + 0.01, 0.2] for t in texts], float)
+        return v / np.linalg.norm(v, axis=1, keepdims=True)
+
+    r = Retriever(doc.chunks, embedder=embed)
+    assert r.mode == "hybrid"
+    assert r.search("legal dispute with a rival", 1)[0][0].page == 6
+
+    def broken(texts, task):
+        raise RuntimeError("quota")
+
+    assert Retriever(doc.chunks, embedder=broken).mode == "bm25"  # graceful fallback
+
+
+# --------------------------------------------------------------------------
+# ratios
+# --------------------------------------------------------------------------
+def test_pipeline_end_to_end(report_pdf, fake_llm, tmp_path):
+    doc = load_pdf(report_pdf, "Example Corp (fictional)")
+    result = analyze(doc, fake_llm)
+    metrics = {m["key"]: m for m in result["metrics"]}
+
+    assert metrics["revenue"]["current"] == pytest.approx(1.25e9)
+    assert metrics["revenue"]["status"] == "verified" and metrics["revenue"]["quote_ok"]
+    assert metrics["eps_diluted"]["current"] == pytest.approx(2.10)          # per-share not scaled
+    assert metrics["operating_cash_flow"]["status"] == "relocated"
+    assert metrics["operating_cash_flow"]["page"] == 5
+    assert metrics["cash"]["status"] == "unverified"                         # hallucination caught
+    assert metrics["cash"]["quote_ok"] is False
+    assert metrics["capex"]["current"] == pytest.approx(90e6)                # stored positive
+
+    ratios = {r["key"]: r for r in result["ratios"]}
+    assert ratios["revenue_growth"]["value"] == pytest.approx(150 / 1100)
+    assert ratios["operating_margin"]["value"] == pytest.approx(0.24)
+    assert ratios["free_cash_flow"]["value"] == pytest.approx(230e6)
+    assert result["identity"]["status"] == "pass"
+
+    summary = result["summary"]
+    concern_checks = {c["raw"]: c["verified"] for c in summary["concerns"][0]["checks"]}
+    assert concern_checks == {"22%": True, "31%": False}
+    assert all(c["verified"] for c in summary["highlights"][0]["checks"])
+
+    flags = result["flags"]
+    assert [f["category"] for f in flags["flags"]] == ["litigation"]
+    assert flags["removed"][0]["title"] == "Going concern doubt"
+
+    v = result["verification"]
+    assert (v["figures_verified"], v["figures_relocated"], v["figures_unverified"]) == (8, 1, 1)
+    assert v["flags_removed"] == 1 and result["run"]["llm_calls"] == 5
+
+    save_bundle(tmp_path, doc, result)
+    loaded = load_bundle(tmp_path, doc.doc_id)
+    assert loaded and loaded[1]["title"] == doc.title and loaded[0].page(3).text == doc.page(3).text
+    assert list_bundles(tmp_path)[0]["doc_id"] == doc.doc_id
+    json.dumps(result)  # fully serialisable
+
+
+def test_ratio_skipped_when_input_unverified(report_pdf, fake_llm):
+    from finlens.extraction import extract_all
+
+    doc = load_pdf(report_pdf, "x")
+    _, metrics = extract_all(doc, build_retriever(doc), fake_llm)
+    for m in metrics:
+        if m.key == "net_income":
+            m.status = "unverified"
+    ratios = {r.key: r for r in compute_ratios(metrics)}
+    assert ratios["net_margin"].status == "skipped" and "could not be verified" in ratios["net_margin"].note
+    assert ratios["operating_margin"].status == "computed"
+    assert balance_sheet_identity(metrics).status == "pass"
+
+
+def test_qa_checks_numbers_and_citations(report_pdf, fake_llm):
+    doc = load_pdf(report_pdf, "x")
+    res = answer_question("How did revenue change?", doc, build_retriever(doc), fake_llm)
+    checks = {c.raw: c.verified for c in res.checks}
+    assert checks["$1,250.0 million"] and checks["1,100.0"]
+    assert checks["27.5%"] is False          # model-computed number gets flagged
+    assert 9 in res.bad_citations            # cited a page it never saw
+
+
+# --------------------------------------------------------------------------
+# budget & EDGAR parsing
+# --------------------------------------------------------------------------
+def test_budget():
+    b = Budget(2)
+    b.consume()
+    b.consume()
+    with pytest.raises(BudgetExceeded):
+        b.consume()
+
+
+def test_edgar_latest_10k_and_ground_truth():
+    subs = {"filings": {"recent": {
+        "form": ["8-K", "10-Q", "10-K", "10-K"],
+        "accessionNumber": ["a1", "a2", "0000320193-24-000123", "old"],
+        "primaryDocument": ["x.htm", "y.htm", "aapl-20240928.htm", "z.htm"],
+        "reportDate": ["", "", "2024-09-28", "2023-09-30"],
+        "filingDate": ["", "", "2024-11-01", "2023-11-03"]}}}
+    f = latest_10k(subs)
+    assert f["accession"] == "0000320193-24-000123" and f["report_date"] == "2024-09-28"
+
+    acc, end = "0000320193-24-000123", "2024-09-28"
+    facts = {"facts": {"us-gaap": {
+        "Revenues": {"units": {"USD": [
+            {"start": "2022-09-25", "end": "2023-09-30", "val": 383285e6, "accn": acc, "form": "10-K"},
+            {"start": "2024-06-30", "end": end, "val": 94930e6, "accn": acc, "form": "10-K"},   # quarter
+            {"start": "2023-10-01", "end": end, "val": 391035e6, "accn": acc, "form": "10-K"}]}},
+        "Assets": {"units": {"USD": [{"end": end, "val": 364980e6, "accn": acc, "form": "10-K"}]}},
+        "EarningsPerShareDiluted": {"units": {"USD/shares": [
+            {"start": "2023-10-01", "end": end, "val": 6.08, "accn": acc, "form": "10-K"}]}},
+    }}}
+    gt = ground_truth(facts, acc, end)
+    assert gt == {"revenue": 391035e6, "total_assets": 364980e6, "eps_diluted": 6.08}

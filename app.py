@@ -1,0 +1,441 @@
+"""FinLens: Streamlit web app.
+
+Run locally:  streamlit run app.py
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+
+import pandas as pd
+import streamlit as st
+
+from finlens import config, edgar
+from finlens.documents import Document, load_pdf
+from finlens.llm import Budget, BudgetExceeded, GeminiLLM, LLMError
+from finlens.numbers import human
+from finlens.pipeline import analyze, build_retriever, list_bundles, load_bundle, save_bundle
+from finlens.qa import answer_question
+from finlens.retrieval import Retriever
+from finlens.verification import NumberCheck, highlight_html
+
+st.set_page_config(page_title="FinLens · verified annual report analyst", page_icon="📊", layout="wide")
+
+st.markdown("""
+<style>
+.num-ok  { background: rgba(29,158,117,.15); border-bottom: 2px solid #1D9E75; padding: 0 2px; border-radius: 3px; }
+.num-bad { background: rgba(226,75,74,.15);  border-bottom: 2px solid #E24B4A; padding: 0 2px; border-radius: 3px; }
+.badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:.78rem; font-weight:500; }
+.b-ok { background:rgba(29,158,117,.15); color:#0F6E56; } .b-warn { background:rgba(239,159,39,.18); color:#854F0B; }
+.b-bad { background:rgba(226,75,74,.15); color:#A32D2D; } .b-grey { background:rgba(136,135,128,.18); color:#5F5E5A; }
+.flag { border-left: 4px solid #888; padding: .4rem .9rem; margin-bottom: .8rem; }
+.flag.high { border-color:#E24B4A; } .flag.medium { border-color:#EF9F27; } .flag.low { border-color:#888780; }
+mark { background: rgba(239,159,39,.35); }
+</style>""", unsafe_allow_html=True)
+
+STATUS_BADGE = {
+    "verified": ('<span class="badge b-ok">✓ verified on page</span>', "✅"),
+    "relocated": ('<span class="badge b-warn">↪ found on another page</span>', "↪️"),
+    "unverified": ('<span class="badge b-bad">✗ not found in report</span>', "❌"),
+    "missing": ('<span class="badge b-grey">not reported</span>', "—"),
+}
+DISCLAIMER = ("FinLens is a research and education tool. Figures are extracted automatically and may be wrong. "
+              "Nothing here is investment advice.")
+
+
+# ==========================================================================
+# Session helpers
+# ==========================================================================
+def get_llm() -> GeminiLLM | None:
+    if not config.GEMINI_API_KEY:
+        return None
+    if "llm" not in st.session_state:
+        try:
+            st.session_state.llm = GeminiLLM(budget=Budget(config.MAX_CALLS_PER_SESSION))
+        except LLMError:
+            return None
+    return st.session_state.llm
+
+
+def set_report(doc: Document, analysis: dict, retriever: Retriever | None = None, vectors=None) -> None:
+    st.session_state.doc = doc
+    st.session_state.analysis = analysis
+    st.session_state.retriever = retriever
+    st.session_state.vectors = vectors
+    st.session_state.qa = []
+
+
+def get_retriever() -> Retriever:
+    r = st.session_state.get("retriever")
+    if r is None:
+        llm = get_llm()
+        vectors = st.session_state.get("vectors")
+        r = Retriever(st.session_state.doc.chunks, embedder=llm.embed if (llm and vectors is not None) else None,
+                      vectors=vectors)
+        st.session_state.retriever = r
+    return r
+
+
+def run_analysis(doc: Document, persist_to=config.CACHE_DIR) -> None:
+    cached = load_bundle(persist_to, doc.doc_id)
+    if cached:
+        set_report(*cached[:2], vectors=cached[2])
+        st.toast("Loaded a cached analysis of this report (no AI calls used).")
+        return
+    llm = get_llm()
+    if llm is None:
+        st.error("No Gemini API key is configured, so new reports can't be analysed. Try a sample report.")
+        return
+    try:
+        with st.status("Analysing the report…", expanded=True) as status:
+            retriever = build_retriever(doc, llm)
+            result = analyze(doc, llm, retriever=retriever, progress=status.write)
+            status.update(label=f"Done in {result['run']['seconds']} s · {result['run']['llm_calls']} AI calls",
+                          state="complete", expanded=False)
+        save_bundle(persist_to, doc, result, retriever)
+        set_report(doc, result, retriever, retriever.vectors)
+    except BudgetExceeded as e:
+        st.warning(str(e))
+    except LLMError as e:
+        st.error(f"The AI service failed: {e}")
+
+
+# ==========================================================================
+# Small renderers
+# ==========================================================================
+def checks_from(d: list[dict]) -> list[NumberCheck]:
+    return [NumberCheck(**c) for c in d]
+
+
+def render_insight(item: dict, prefix: str = "") -> None:
+    checks = checks_from(item.get("checks", []))
+    ok = all(c.verified for c in checks)
+    icon = "✅" if ok else "⚠️"
+    pages = ", ".join(f"p. {p}" for p in item.get("pages", []))
+    tail = f' <span style="opacity:.6">({pages})</span>' if pages else ""
+    st.markdown(f"{prefix}{icon} {highlight_html(item['text'], checks)}{tail}", unsafe_allow_html=True)
+
+
+def metric_map(a: dict) -> dict[str, dict]:
+    return {m["key"]: m for m in a["metrics"]}
+
+
+def ratio_map(a: dict) -> dict[str, dict]:
+    return {r["key"]: r for r in a["ratios"]}
+
+
+def fmt_ratio(r: dict, currency: str) -> str:
+    v = r.get("value")
+    if v is None:
+        return "—"
+    if r["unit"] == "%":
+        return f"{v * 100:.1f}%"
+    if r["unit"] == "x":
+        return f"{v:.2f}x"
+    return human(v, currency)
+
+
+def figures_text(a: dict) -> str:
+    cur = a.get("currency", "")
+    lines = ["VERIFIED FIGURES:"]
+    for m in a["metrics"]:
+        if m["trusted"] and m["current"] is not None:
+            lines.append(f"- {m['label']}: {human(m['current'], cur, m['per_share'])} (page {m['page']})")
+    lines.append("COMPUTED RATIOS:")
+    for r in a["ratios"]:
+        if r["value"] is not None:
+            lines.append(f"- {r['label']}: {fmt_ratio(r, cur)}")
+    return "\n".join(lines)
+
+
+def highlight_on_page(text: str, raw: str | None) -> str:
+    safe = html.escape(text)
+    if raw:
+        token = html.escape(raw.strip("()"))
+        safe = re.sub(re.escape(token), lambda m: f"<mark>{m.group(0)}</mark>", safe)
+    return safe.replace("\n", "<br>")
+
+
+# ==========================================================================
+# Sidebar: choose a report
+# ==========================================================================
+with st.sidebar:
+    st.title("📊 FinLens")
+    st.caption("An AI annual-report analyst that checks its own numbers.")
+    llm = get_llm()
+    source = st.radio("Report source", ["Sample reports", "Upload a PDF", "SEC 10-K by ticker"])
+
+    if source == "Sample reports":
+        samples = list_bundles(config.SAMPLES_DIR)
+        if not samples:
+            st.info("No sample reports yet. Generate them with `python scripts/precompute.py` (see README).")
+        else:
+            choice = st.selectbox("Pick a report", samples, format_func=lambda s: s["title"])
+            if st.button("Open report", type="primary", width="stretch"):
+                loaded = load_bundle(config.SAMPLES_DIR, choice["doc_id"])
+                if loaded:
+                    set_report(loaded[0], loaded[1], vectors=loaded[2])
+                else:
+                    st.error("This sample was made with an older version. Regenerate it.")
+            st.caption("Samples are pre-analysed, so they open instantly and use no AI quota.")
+
+    elif source == "Upload a PDF":
+        up = st.file_uploader("Annual report (text-based PDF)", type=["pdf"])
+        title = st.text_input("Company / report name", value=(up.name.rsplit(".", 1)[0] if up else ""))
+        if st.button("Analyse", type="primary", disabled=up is None or llm is None, width="stretch"):
+            try:
+                doc = load_pdf(up.getvalue(), title or up.name)
+                run_analysis(doc)
+            except ValueError as e:
+                st.error(str(e))
+        if llm is None:
+            st.caption("Uploads need a Gemini API key on the server.")
+
+    else:
+        ticker = st.text_input("US stock ticker", placeholder="e.g. AAPL, MSFT, KO").strip().upper()
+        if st.button("Fetch latest 10-K & analyse", type="primary",
+                     disabled=not ticker or llm is None, width="stretch"):
+            try:
+                with st.spinner(f"Downloading {ticker}'s latest 10-K from SEC EDGAR…"):
+                    doc = edgar.load_10k(ticker, cache_dir=config.CACHE_DIR / "edgar")
+                run_analysis(doc)
+            except edgar.EdgarError as e:
+                st.error(str(e))
+            except Exception as e:  # network errors etc.
+                st.error(f"Couldn't fetch the filing: {e}")
+
+    st.divider()
+    if llm and llm.budget:
+        st.caption(f"AI calls this session: {llm.budget.used}/{llm.budget.max_calls}")
+    elif not config.GEMINI_API_KEY:
+        st.caption("Demo mode: no API key configured. Sample reports only.")
+    st.caption(DISCLAIMER)
+
+
+# ==========================================================================
+# Main area
+# ==========================================================================
+analysis: dict | None = st.session_state.get("analysis")
+
+if analysis is None:
+    st.header("Read an annual report in minutes, and trust the numbers")
+    st.markdown(
+        "LLMs are good at reading financial reports, but they also **make up numbers**. FinLens extracts the key "
+        "figures, writes an analyst summary, finds red flags and answers questions, then **checks every single "
+        "number against the source page** before showing it to you.")
+    c1, c2, c3 = st.columns(3)
+    c1.markdown("**1 · Extract**  \nThe AI copies figures exactly as printed, with page and quote.")
+    c2.markdown("**2 · Verify**  \nCode checks each figure is really on that page. Ratios are computed in Python, never by the AI.")
+    c3.markdown("**3 · Explain**  \nSummaries, red flags and answers, with every number highlighted "
+                "<span class='num-ok'>green</span> (backed by the report) or "
+                "<span class='num-bad'>red</span> (not found).", unsafe_allow_html=True)
+    st.info("👈 Pick a sample report in the sidebar, upload a PDF, or enter a US ticker.")
+    st.stop()
+
+doc: Document = st.session_state.doc
+cur = analysis.get("currency", "")
+v = analysis["verification"]
+run = analysis.get("run", {})
+mm, rm = metric_map(analysis), ratio_map(analysis)
+
+st.header(analysis["title"])
+st.caption(f"{len(doc.pages)} pages · source: {analysis['source']} · retrieval: {run.get('retrieval_mode', '?')} · "
+           f"model: {run.get('model') or '—'} · {run.get('llm_calls', '?')} AI calls · {run.get('seconds', '?')} s")
+
+trusted = v["figures_verified"] + v["figures_relocated"]
+st.markdown(
+    f'<span class="badge b-ok">{trusted}/{v["figures_found"]} figures verified</span> &nbsp;'
+    f'<span class="badge {"b-ok" if v["narrative_numbers_verified"] == v["narrative_numbers_checked"] else "b-warn"}">'
+    f'{v["narrative_numbers_verified"]}/{v["narrative_numbers_checked"]} summary numbers backed by evidence</span> &nbsp;'
+    f'<span class="badge {"b-bad" if v["figures_unverified"] else "b-ok"}">{v["figures_unverified"]} figure{"" if v["figures_unverified"] == 1 else "s"} flagged</span> &nbsp;'
+    f'<span class="badge {"b-warn" if v["flags_removed"] else "b-ok"}">{v["flags_removed"]} unsupported red flag{"" if v["flags_removed"] == 1 else "s"} removed</span>',
+    unsafe_allow_html=True)
+st.write("")
+
+tab_over, tab_fin, tab_flags, tab_ask, tab_ver, tab_how = st.tabs(
+    ["Overview", "Financials", "Red flags", "Ask the report", "Verification", "How it works"])
+
+# --------------------------------------------------------------------------
+with tab_over:
+    s = analysis["summary"]
+    st.subheader("Headline")
+    render_insight(s["headline"])
+
+    def kpi(col, key, label=None, growth_key=None, ratio=False):
+        if ratio:
+            r = rm.get(key, {})
+            col.metric(label or r.get("label", key), fmt_ratio(r, cur) if r else "—",
+                       help=r.get("formula") if r else None)
+            return
+        m = mm.get(key)
+        if not m:
+            return
+        delta = None
+        if growth_key and rm.get(growth_key, {}).get("value") is not None:
+            delta = f"{rm[growth_key]['value'] * 100:+.1f}% YoY"
+        icon = STATUS_BADGE.get(m["status"], ("", ""))[1]
+        col.metric(f"{label or m['label']} {icon}",
+                   human(m["current"], cur, m["per_share"]) if m["trusted"] else "unverified", delta,
+                   help=f"As printed: {m['current_raw']} · {doc.page_label(m['page']) if m['page'] else ''}")
+
+    k = st.columns(4)
+    kpi(k[0], "revenue", growth_key="revenue_growth")
+    kpi(k[1], "net_income", growth_key="net_income_growth")
+    kpi(k[2], "operating_margin", ratio=True)
+    kpi(k[3], "free_cash_flow", ratio=True)
+
+    left, right = st.columns(2)
+    with left:
+        st.subheader("Highlights")
+        for item in s["highlights"]:
+            render_insight(item)
+    with right:
+        st.subheader("Concerns")
+        for item in s["concerns"]:
+            render_insight(item)
+    st.caption("Numbers in green are backed by the report, a verified figure or a ratio computed in code. "
+               "Red numbers weren't found anywhere, so treat those sentences with caution.")
+
+# --------------------------------------------------------------------------
+with tab_fin:
+    st.subheader("Key figures")
+    rows = []
+    for m in analysis["metrics"]:
+        rows.append({
+            "Figure": m["label"],
+            "Current": human(m["current"], cur, m["per_share"]) if m["current"] is not None else "—",
+            "Prior": human(m["prior"], cur, m["per_share"]) if m["prior"] is not None else "—",
+            "As printed": m["current_raw"] or "—",
+            "Line item": m["line_item"] or "—",
+            "Page": doc.page_label(m["page"]) if m["page"] else "—",
+            "Check": {"verified": "✅ on page", "relocated": "↪️ other page", "unverified": "❌ not found",
+                      "missing": "— not reported"}[m["status"]],
+            "Quote": "✅" if m["quote_ok"] else ("❌" if m["found"] else "—"),
+        })
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+
+    with st.expander("Statements used"):
+        for sm in analysis["statements"]:
+            st.markdown(f"**{sm['group'].title()}**: {sm['basis']} · unit: {sm['unit']} · {sm['currency']} · "
+                        f"{sm['current_period']} vs {sm['prior_period'] or '—'} · pages searched: "
+                        f"{', '.join(map(str, sm['pages_used']))}")
+
+    st.subheader("Ratios (computed in Python from verified figures)")
+    st.dataframe(pd.DataFrame([{
+        "Ratio": r["label"], "Value": fmt_ratio(r, cur), "Formula": r["formula"],
+        "Status": "computed" if r["status"] == "computed" else f"skipped: {r['note']}",
+    } for r in analysis["ratios"]]), hide_index=True, width="stretch")
+
+    idc = analysis["identity"]
+    {"pass": st.success, "warn": st.warning}.get(idc["status"], st.info)(f"Balance-sheet check: {idc['message']}")
+
+    st.subheader("Inspect the source")
+    found = [m for m in analysis["metrics"] if m["found"] and m["page"]]
+    if found:
+        pick = st.selectbox("Show the page for", found, format_func=lambda m: f"{m['label']} ({m['current_raw']})")
+        page = doc.page(pick["page"])
+        if page:
+            st.caption(f"{page.label} · highlighted: {pick['current_raw']}")
+            st.markdown(f'<div style="max-height:380px;overflow:auto;font-size:.85rem;border:1px solid '
+                        f'rgba(128,128,128,.3);border-radius:8px;padding:.8rem">'
+                        f'{highlight_on_page(page.text, pick["current_raw"])}</div>', unsafe_allow_html=True)
+
+# --------------------------------------------------------------------------
+with tab_flags:
+    fr = analysis["flags"]
+    if not fr["flags"]:
+        st.success("No specific red flags found in the sections checked.")
+    for f in fr["flags"]:
+        st.markdown(
+            f'<div class="flag {f["severity"]}"><b>{html.escape(f["title"])}</b> '
+            f'<span class="badge b-{"bad" if f["severity"] == "high" else "warn" if f["severity"] == "medium" else "grey"}">'
+            f'{f["severity"]}</span> <span style="opacity:.6">· {f["category"].replace("_", " ")} · '
+            f'{html.escape(f["page_label"] or "p. " + str(f["page"]))}</span><br>{html.escape(f["explanation"])}'
+            f'<br><i style="opacity:.8">“{html.escape(f["quote"])}”</i></div>', unsafe_allow_html=True)
+    if fr["removed"]:
+        with st.expander(f"🧹 {len(fr['removed'])} AI-suggested flag(s) removed: quote not found in the report"):
+            for r in fr["removed"]:
+                st.markdown(f"- **{r['title']}** (claimed p. {r['page']}): {r['reason']}")
+    st.caption("Areas checked: " + ", ".join(c.replace("_", " ") for c in fr["categories_checked"]) +
+               ". No flag doesn't mean no risk; it means none was stated in the sections retrieved.")
+
+# --------------------------------------------------------------------------
+with tab_ask:
+    llm = get_llm()
+    if llm is None:
+        st.info("Q&A needs a Gemini API key on the server. Browse the other tabs, or run FinLens locally.")
+    else:
+        suggestions = ["What drove the change in revenue?", "What are the main risks management highlights?",
+                       "How much cash was returned to shareholders?", "Is there any significant litigation?"]
+        cols = st.columns(len(suggestions))
+        clicked = None
+        for c, q in zip(cols, suggestions):
+            if c.button(q, width="stretch"):
+                clicked = q
+        question = st.chat_input("Ask anything about this report…") or clicked
+        if question:
+            try:
+                with st.spinner("Reading the relevant pages…"):
+                    figs = [m["current"] for m in analysis["metrics"] if m["trusted"] and m["current"] is not None]
+                    rats = [(r["value"], r["unit"]) for r in analysis["ratios"] if r["value"] is not None]
+                    res = answer_question(question, doc, get_retriever(), llm, figs, rats, figures_text(analysis))
+                st.session_state.qa.append(res)
+            except BudgetExceeded as e:
+                st.warning(str(e))
+            except LLMError as e:
+                st.error(str(e))
+        for res in reversed(st.session_state.get("qa", [])):
+            with st.chat_message("user"):
+                st.write(res.question)
+            with st.chat_message("assistant"):
+                st.markdown(highlight_html(res.answer, res.checks), unsafe_allow_html=True)
+                ok = res.numbers_verified
+                note = f"{ok}/{len(res.checks)} numbers backed by evidence · pages read: " + \
+                       ", ".join(map(str, res.retrieved_pages))
+                if res.bad_citations:
+                    note += f" · ⚠️ cited page(s) {res.bad_citations} weren't among the pages it read"
+                st.caption(note)
+
+# --------------------------------------------------------------------------
+with tab_ver:
+    st.subheader("What was checked")
+    c = st.columns(4)
+    c[0].metric("Figures on cited page", f"{v['figures_verified']}/{v['figures_found']}")
+    c[1].metric("Found on another page", v["figures_relocated"])
+    c[2].metric("Not found (flagged)", v["figures_unverified"])
+    c[3].metric("Quotes matched", f"{v['quotes_ok']}/{v['figures_found']}")
+    c = st.columns(4)
+    c[0].metric("Summary numbers backed", f"{v['narrative_numbers_verified']}/{v['narrative_numbers_checked']}")
+    c[1].metric("Ratios computed", v["ratios_computed"])
+    c[2].metric("Ratios skipped (unverified input)", v["ratios_skipped"])
+    c[3].metric("Red flags removed", v["flags_removed"])
+    bad = [m for m in analysis["metrics"] if m["status"] == "unverified"]
+    if bad:
+        st.warning("Figures the AI reported that do **not** appear in the report: " +
+                   ", ".join(f"{m['label']} ({m['current_raw']})" for m in bad) +
+                   ". They're excluded from all ratios.")
+    st.download_button("Download full analysis (JSON)", json.dumps(analysis, indent=1),
+                       file_name=f"finlens_{analysis['doc_id']}.json", mime="application/json")
+
+# --------------------------------------------------------------------------
+with tab_how:
+    st.graphviz_chart("""
+digraph G { rankdir=LR; node [shape=box, style="rounded", fontname="Helvetica", fontsize=11];
+  pdf [label="Report\\n(PDF / SEC 10-K)"]; idx [label="Pages → chunks\\nBM25 + embeddings"];
+  ext [label="LLM: copy figures\\n+ page + quote"]; ver [label="Code: verify on page\\n+ quote match", color="#1D9E75"];
+  rat [label="Code: ratios\\n+ A = L + E check", color="#1D9E75"]; gen [label="LLM: summary,\\nred flags, Q&A"];
+  chk [label="Code: check every\\nnumber & quote", color="#1D9E75"]; ui [label="Highlighted\\nresults"];
+  pdf -> idx -> ext -> ver -> rat -> gen -> chk -> ui; }""")
+    st.markdown("""
+- **The LLM reads; Python counts.** The model only copies figures exactly as printed. Unit conversion, growth rates,
+  margins and every other ratio are computed in code.
+- **Every figure is checked on its page.** If the cited page doesn't contain the number, FinLens searches the whole
+  report; if it's nowhere, the figure is flagged and excluded from all ratios.
+- **Every number in generated text is checked** against the source excerpts, the verified figures and the computed
+  ratios (allowing for normal rounding). Unbacked numbers are shown in red.
+- **Every red flag must quote the report.** Flags whose quote can't be found are removed.
+- **Hybrid retrieval** (keyword BM25 + Gemini embeddings, merged with reciprocal rank fusion) finds the right pages
+  in 300-page reports.
+""")
+    st.caption(DISCLAIMER)
