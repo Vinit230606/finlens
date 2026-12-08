@@ -167,3 +167,44 @@ a dash. If the AI writes "—" where the page prints a number, the cell is still
 
 - To do by hand: open the file in Excel or Google Sheets, confirm no `#` errors after recalculation, change a
   yellow driver. The automated LibreOffice recalculation test is skipped because LibreOffice isn't installed.
+
+## Run 5: India, NSE (finlens-india tasks 2.1, 3.1, 3.2), 8 Dec
+
+**NSE works from this PC.** Annual-report listing for TCS: 17 reports in 44 s (the first call is slow because of
+the cookie warm-up). Both annual reports downloaded: TCS FY2025-26 (17.4 MB, 361 pages, 1,213 chunks) and Infosys
+FY2025-26 (9.0 MB, 384 pages, 1,456 chunks). Both load in about 2 s.
+
+**Answer key found automatically (task 3.2).** NSE's `integrated-filing-results` listing gives, per company, the
+consolidated "Integrated Filing - Financials" for the quarter ended 31 March, which carries the full-year figures.
+Its `ixbrl` link is only an HTML rendering with no XBRL tags (0 facts); the `xbrl` link is the real instance
+(`.xml`). `eval/india_cases.csv` now has 12 non-financial companies: TCS, INFY, HCLTECH, WIPRO, HINDUNILVR, ITC,
+ASIANPAINT, MARUTI, SUNPHARMA, TITAN, ULTRACEMCO, NESTLEIND (FY ended 31 March 2026). The filings are in
+git-ignored `reports/xbrl/`.
+
+**Concept names confirmed on real filings (task 3.1).** `india_xbrl.ground_truth` finds all 9 India metrics in
+all 12 filings (operating income has no standard concept, as documented), every filing says basis
+"Consolidated", fiscal year end 2026-03-31, and Assets = Liabilities + Equity holds exactly (0.00%) in all 12,
+which confirms total equity is the figure including non-controlling interests. No concept variants needed. TCS
+answer key: revenue ₹2,67,021 Cr, net income ₹49,210 Cr, diluted EPS ₹136.01, total assets ₹1,82,372 Cr.
+
+**Offline checks on the two PDFs (no AI calls):**
+- Consolidated statement pages found for every statement (TCS pp. 167-175, Infosys pp. 286-297) and sent to
+  extraction ahead of standalone ones. TCS's contents page (p. 4) also matches as a heading; it only takes a slot.
+- Fix 9: **rupee unit headers not recognised.** Text extraction loses the ₹ glyph: TCS prints `(H crore)` and
+  Infosys `(In ` crore, except equity share and per equity share data)`. `UNIT_DECLARATION_RE` matched neither, so
+  the number checker fell back to trying every scale. It now accepts a currency mark or a stray glyph inside a
+  bracket before the unit. Regression test `test_rupee_crore_headers_with_lost_glyph_declare_the_unit`; stress
+  test unchanged (0.02% false alarms, 99.7% detection).
+- Fix 10: **Infosys detected as a bank.** Its treasury policy mentions capital adequacy, NPAs, NBFCs and the RBI
+  (4 of the 12 signals), so `company_type` said "financial" and the app would show the bank warning. It now also
+  needs 2 signals that only a financial company reports about itself (interest earned, gross/net NPA, advances
+  to customers, premium earned, policyholders, solvency ratio, loan-loss provisions). Regression test
+  `test_treasury_policy_text_does_not_make_a_company_financial`; the bank fixture still says "financial".
+
+**Analysis run stopped: Gemini quota.** TCS extraction finished, then the summary call failed. The cause is the
+free tier's **20 requests per day** for `gemini-3.6-flash` (and the 3.5 Flash shares it): "Generate content
+requests per day limit exceeded ... limit: 20". Only `gemini-3.5-flash-lite` still answers today.
+- Fix 11: a model whose *daily* quota is gone is now skipped for the rest of the session (before, every call
+  retried it with 3 s + 6 s waits first). Regression test `test_generate_skips_models_whose_daily_quota_is_gone`.
+- Consequence: one full analysis is 5 calls (8 with full statements), so the Flash models allow about 4 analyses
+  a day. `MAX_CALLS_PER_DAY=500` in the app is far above what the free key can serve.

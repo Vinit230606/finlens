@@ -19,6 +19,10 @@ STATEMENT_WORDS = {
 FINANCIAL_SIGNALS = ("interest earned", "capital adequacy", "gross npa", "net npa", "non-performing assets",
                      "advances to customers", "premium earned", "policyholders", "solvency ratio",
                      "non-banking financial", "reserve bank of india", "provision for loan losses")
+# Line items and ratios that only a bank, NBFC or insurer reports about ITSELF. The other signals also appear
+# in ordinary companies' treasury policies ("banks are selected on capital adequacy, NPA levels…", Infosys).
+STRONG_SIGNALS = ("interest earned", "gross npa", "net npa", "advances to customers", "premium earned",
+                  "policyholders", "solvency ratio", "provision for loan losses")
 
 
 _TITLES = {
@@ -65,4 +69,5 @@ def prefer_consolidated(group: str, retrieved: list[int], doc: Document, k: int 
 def company_type(doc: Document) -> str:
     text = " ".join(p.text.lower() for p in doc.pages[:400])
     hits = sum(1 for s in FINANCIAL_SIGNALS if s in text)
-    return "financial" if hits >= 3 else "non-financial"
+    strong = sum(1 for s in STRONG_SIGNALS if s in text)
+    return "financial" if hits >= 3 and strong >= 2 else "non-financial"

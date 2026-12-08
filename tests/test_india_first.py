@@ -68,6 +68,30 @@ def test_company_type_detection():
     assert analyze(maker, FakeLLM())["company_type"] == "non-financial"
 
 
+def test_treasury_policy_text_does_not_make_a_company_financial():
+    # Regression (Infosys FY2025-26 annual report): an IT company's treasury policy mentions capital adequacy,
+    # NPAs, NBFCs and the RBI, which made company_type() say "financial" and would show the bank warning.
+    infy_like = load_pdf(make_pdf([
+        "Deposits are placed with banks selected on multiple criteria including Tier-I capital, capital adequacy "
+        "ratio, credit rating, profitability, non-performing assets (NPA) levels and deposit base of banks.",
+        "CDs and CPs represent marketable securities of banks, non-banking financial companies (NBFCs).",
+        "Regulators include the GST authorities and the Reserve Bank of India.",
+        *STANDALONE_THEN_CONSOLIDATED[3:]]), "IT services (fictional)")
+    assert company_type(infy_like) == "non-financial"
+
+
+def test_rupee_crore_headers_with_lost_glyph_declare_the_unit():
+    # Regression (TCS / Infosys FY2025-26 PDFs): the rupee sign comes out of text extraction as 'H' or '`',
+    # so '(H crore)' and '(In ` crore, except ...)' declared no unit and the number checker fell back to
+    # trying every scale.
+    from finlens.verification import infer_multipliers
+
+    assert infer_multipliers(["Consolidated Balance Sheet\n(H crore)\nTotal assets | 1,82,372"]) == (1.0, 1e7)
+    assert infer_multipliers(["(In ` crore, except equity share and per equity share data)"]) == (1.0, 1e7)
+    assert infer_multipliers(["(₹ in lakhs)"]) == (1.0, 1e5)
+    assert 1e7 in infer_multipliers(["Our H-1B visa costs rose; the crore mark was crossed."])  # prose: fallback
+
+
 def test_app_warns_for_financial_companies(monkeypatch, tmp_path):
     from pathlib import Path
 

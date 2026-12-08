@@ -21,7 +21,10 @@ from .numbers import Mention, close_to, find_numbers, tolerance
 SOURCE_MULTIPLIERS = (1.0, 1e3, 1e5, 1e6, 1e7, 1e9)
 UNIT_DECLARATION_RE = re.compile(
     r"\bin\s+(thousands|millions|billions|lakhs?|crores?)\b|\((?:[$₹€£]|rs\.?|inr|usd)?\s*in\s+(thousands|millions|"
-    r"billions|lakhs?|crores?)", re.I)
+    r"billions|lakhs?|crores?)"
+    # Indian PDFs often lose the rupee glyph in text extraction: '(₹ crore)' comes out as '(H crore)' (TCS) or
+    # '(In ` crore)' (Infosys). Only inside a bracket, so ordinary prose can't declare a unit.
+    r"|\(\s*(?:in\s+)?(?:[$₹€£`]|rs\.?|inr|usd|h)\s*(?:in\s+)?(thousands|millions|billions|lakhs?|crores?)\b", re.I)
 _DECL = {"thousands": 1e3, "millions": 1e6, "billions": 1e9, "lakh": 1e5, "lakhs": 1e5, "crore": 1e7, "crores": 1e7}
 
 
@@ -34,7 +37,7 @@ def infer_multipliers(texts: list[str]) -> tuple[float, ...]:
     found = {1.0}
     for t in texts:
         for m in UNIT_DECLARATION_RE.finditer(t):
-            word = (m.group(1) or m.group(2) or "").lower()
+            word = (m.group(1) or m.group(2) or m.group(3) or "").lower()
             if word in _DECL:
                 found.add(_DECL[word])
     return tuple(sorted(found)) if len(found) > 1 else SOURCE_MULTIPLIERS
