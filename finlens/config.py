@@ -39,9 +39,10 @@ EMBED_MAX_CHUNKS = int(_secret("EMBED_MAX_CHUNKS", "100"))
 # Private mode: a local model served by Ollama (https://ollama.com). Nothing leaves the machine.
 DEFAULT_MODE = _secret("DEFAULT_MODE", "cloud").lower()          # "cloud" | "private"
 OLLAMA_HOST = _secret("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
-OLLAMA_MODEL = _secret("OLLAMA_MODEL", "qwen2.5:7b")
+# 3B fits a 4 GB laptop GPU with room for the context; use qwen2.5:7b with 8 GB+ of VRAM for better accuracy.
+OLLAMA_MODEL = _secret("OLLAMA_MODEL", "qwen2.5:3b")
 OLLAMA_EMBED_MODEL = _secret("OLLAMA_EMBED_MODEL", "nomic-embed-text")
-OLLAMA_NUM_CTX = int(_secret("OLLAMA_NUM_CTX", "16384"))
+OLLAMA_NUM_CTX = int(_secret("OLLAMA_NUM_CTX", "12288"))  # enough for 4 statement pages; less VRAM than 16k
 
 # SEC asks every client to identify itself: "Your Name your@email.com"
 SEC_USER_AGENT = _secret("SEC_USER_AGENT", "")

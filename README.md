@@ -214,7 +214,7 @@ streamlit run app.py
 
 **Private mode:** install [Ollama](https://ollama.com), then
 ```bash
-ollama pull qwen2.5:7b          # chat model (~8 GB RAM; 16 GB recommended)
+ollama pull qwen2.5:3b          # chat model, 1.9 GB: fits a 4 GB GPU (use qwen2.5:7b with 8 GB+ VRAM)
 ollama pull nomic-embed-text    # embeddings
 ```
 and pick **🔒 Private (local AI)** in the sidebar (or set `DEFAULT_MODE=private`).
