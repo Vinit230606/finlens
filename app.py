@@ -13,7 +13,6 @@ import streamlit as st
 
 from finlens import config, edgar
 from finlens.documents import Document, load_pdf
-from finlens import money
 from finlens.assistant import AssistantContext, FinanceAssistant
 from finlens.llm import Budget, BudgetExceeded, GeminiLLM, LLMError, OllamaLLM
 from finlens.numbers import human
@@ -510,21 +509,18 @@ def page_reports() -> None:
 # ==========================================================================
 def page_assistant() -> None:
     st.header("💬 Finance assistant")
-    st.caption("Ask about finance concepts, loans, SIPs, retirement, valuation, the report you've loaded, or your own "
-               "spending. Calculations are done by built-in calculators, and every number in an answer is checked.")
+    st.caption("Ask about finance concepts, loans, SIPs, retirement, valuation or the report you've loaded. "
+               "Calculations are done by built-in calculators, and every number in an answer is checked.")
     ctx = AssistantContext(
         doc=st.session_state.get("doc"),
         retriever=get_retriever() if st.session_state.get("doc") is not None else None,
         analysis=st.session_state.get("analysis"),
-        money=st.session_state.get("money_df"),
     )
     chips = []
     if ctx.analysis:
         chips.append(f"📊 Report: {ctx.analysis['title'][:60]}")
-    if ctx.money is not None:
-        chips.append("💳 Your bank statement")
-    st.caption("Context: " + (" · ".join(chips) if chips else "general finance knowledge (load a report or a "
-                                                               "statement to ask about them)"))
+    st.caption("Context: " + (" · ".join(chips) if chips else "general finance knowledge (load a report in the "
+                                                               "Report analyst to ask about it)"))
 
     llm = get_llm()
     if llm is None:
@@ -537,8 +533,6 @@ def page_assistant() -> None:
                    "Explain ROCE vs ROE with an example"]
     if ctx.analysis:
         suggestions.append("Summarise this company's profitability and cash flow")
-    if ctx.money is not None:
-        suggestions.append("Where am I overspending, and what's my savings rate?")
     cols = st.columns(len(suggestions))
     clicked = None
     for c, q in zip(cols, suggestions):
@@ -589,96 +583,11 @@ def _render_chat(res, user: bool = True) -> None:
 
 
 # ==========================================================================
-# Workspace 3: My money (bank statement)
-# ==========================================================================
-def page_money() -> None:
-    st.header("💳 My money")
-    private = current_mode() == "private"
-    if private:
-        st.success("🔒 Private mode: your statement is analysed on this computer by the local model. "
-                   "Nothing is uploaded anywhere, and nothing is saved to disk.")
-    else:
-        st.warning("☁️ Cloud mode: transactions that keyword rules can't categorise are sent to Gemini, with account "
-                   "numbers, UPI IDs, phone numbers and emails masked first. For full privacy, switch to Private mode "
-                   "(local AI) or choose 'Rules only'.")
-
-    up = st.file_uploader("Bank statement export (CSV or Excel)", type=["csv", "xlsx", "xls"])
-    c1, c2 = st.columns([1, 1])
-    use_demo = c1.button("Use the demo statement (fictional data)")
-    ai_choice = c2.radio("Categorise with", ["Rules + AI", "Rules only"], horizontal=True,
-                         help="Rules cover common Indian merchants; AI handles the rest.")
-
-    data, name = None, None
-    if up is not None:
-        data, name = up.getvalue(), up.name
-    elif use_demo:
-        demo = config.ROOT / "samples" / "demo_bank_statement_fictional.csv"
-        data, name = demo.read_bytes(), demo.name
-    if data is not None and st.button("Analyse statement", type="primary") or (use_demo and data is not None):
-        try:
-            df = money.parse_statement(data, name)
-            llm = get_llm() if ai_choice == "Rules + AI" else None
-            with st.spinner("Categorising transactions…"):
-                df, stats = money.categorize(df, llm=llm, private=private)
-            st.session_state.money_df, st.session_state.money_stats = df, stats
-        except money.StatementParseError as e:
-            st.error(f"Couldn't read this statement: {e}")
-        except (BudgetExceeded, LLMError) as e:
-            st.error(str(e))
-
-    df = st.session_state.get("money_df")
-    if df is None:
-        st.info("Upload a CSV/Excel export from your bank (most Indian banks offer one), or try the demo statement. "
-                "PDF statements aren't supported yet.")
-        return
-
-    stats = st.session_state.get("money_stats", {})
-    facts = money.summary_facts(df)
-    st.caption(f"{facts['transactions']} transactions · {facts['period']} · categorised by rules: {stats.get('rules', 0)},"
-               f" by AI: {stats.get('ai', 0)}, uncategorised: {stats.get('other', 0)}")
-    k = st.columns(4)
-    k[0].metric("Income", human(facts["total_income"], "INR"))
-    k[1].metric("Spending", human(facts["total_spending"], "INR"),
-                help="Excludes investments and transfers to people")
-    k[2].metric("Savings rate", f"{facts['overall_savings_rate_pct']}%" if facts["overall_savings_rate_pct"] is not None
-                else "—")
-    k[3].metric("Recurring / month", human(facts["recurring_monthly_total"], "INR"),
-                help=f"{facts['recurring_count']} recurring payments detected")
-
-    st.subheader("Month by month")
-    ms = money.monthly_summary(df)
-    st.bar_chart(ms[["income", "spending", "invested"]], stack=False)
-
-    left, right = st.columns(2)
-    with left:
-        st.subheader("Where the money went")
-        cb = money.category_breakdown(df)
-        st.bar_chart(cb["amount"], horizontal=True)
-        st.dataframe(cb.rename(columns={"amount": "₹", "share_pct": "% of spending"}), width="stretch")
-    with right:
-        st.subheader("Recurring payments")
-        rec = money.recurring_payments(df)
-        st.dataframe(rec, hide_index=True, width="stretch")
-        st.subheader("Largest expenses")
-        st.dataframe(money.large_transactions(df).assign(date=lambda x: x["date"].dt.date), hide_index=True,
-                     width="stretch")
-
-    with st.expander("All transactions"):
-        st.dataframe(df[["date", "description", "category", "amount"]].assign(
-            description=lambda x: x["description"].map(money.mask), date=lambda x: x["date"].dt.date),
-            hide_index=True, width="stretch")
-    st.download_button("⬇️ Download categorised transactions (CSV)",
-                       df.assign(description=df["description"].map(money.mask)).to_csv(index=False),
-                       file_name="categorised_transactions.csv", mime="text/csv")
-    st.caption("💬 Open the Finance assistant to ask questions about your spending.")
-
-
-# ==========================================================================
 # Router: mode + workspace
 # ==========================================================================
 with st.sidebar:
     st.title("📊 FinLens")
-    st.caption("Verified AI for annual reports and personal finance.")
+    st.caption("Verified AI for annual reports, with a finance assistant.")
     ok_private, private_msg = private_status()
     modes = ["☁️ Cloud (Gemini)", "🔒 Private (local AI)"]
     default_idx = 1 if current_mode() == "private" else 0
@@ -693,15 +602,13 @@ with st.sidebar:
             st.error(private_msg + " Private mode works when FinLens runs on your own computer (see README).")
     elif not config.GEMINI_API_KEY:
         st.caption("No Gemini key configured: sample reports only.")
-    workspace = st.radio("Workspace", ["📊 Report analyst", "💬 Finance assistant", "💳 My money"])
+    workspace = st.radio("Workspace", ["📊 Report analyst", "💬 Finance assistant"])
     st.divider()
 
 if workspace.startswith("📊"):
     page_reports()
-elif workspace.startswith("💬"):
-    page_assistant()
 else:
-    page_money()
+    page_assistant()
 
 with st.sidebar:
     st.divider()

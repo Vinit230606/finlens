@@ -39,17 +39,13 @@ def test_app_opens_sample_and_renders_tabs(monkeypatch, tmp_path, report_pdf, fa
     assert any("Excel model" in b.label for b in at.get("download_button"))
 
 
-def test_money_workspace_with_demo_statement(monkeypatch, tmp_path):
+def test_only_two_workspaces(monkeypatch, tmp_path):
+    # Scope cut (8 Dec): "My money" was removed; FinLens has the report analyst and the finance assistant.
     monkeypatch.setattr(config, "GEMINI_API_KEY", "")
     monkeypatch.setattr(config, "SAMPLES_DIR", tmp_path)
-    at = AppTest.from_file(APP, default_timeout=60).run()
-    at.sidebar.radio[1].set_value("💳 My money").run()
+    at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception, at.exception
-    next(b for b in at.button if "demo statement" in b.label).click().run()
-    assert not at.exception, at.exception
-    labels = {m.label: m.value for m in at.metric}
-    assert labels["Income"] == "₹5.7 L" and "Savings rate" in labels
-    assert any("Recurring" in s.value for s in at.subheader)
+    assert list(at.sidebar.radio[1].options) == ["📊 Report analyst", "💬 Finance assistant"]
 
 
 def test_private_mode_never_falls_back_to_cloud(monkeypatch, tmp_path):
@@ -79,11 +75,6 @@ def test_private_mode_never_falls_back_to_cloud(monkeypatch, tmp_path):
     at.sidebar.radio[1].set_value("💬 Finance assistant").run()
     assert not at.exception, at.exception
     assert any("needs an AI" in i.value for i in at.info)
-
-    at.sidebar.radio[1].set_value("💳 My money").run()
-    next(b for b in at.button if "demo statement" in b.label).click().run()
-    assert not at.exception, at.exception
-    assert any(m.label == "Income" for m in at.metric)                       # rules-only, nothing sent anywhere
     assert "llm_cloud" not in at.session_state
 
 

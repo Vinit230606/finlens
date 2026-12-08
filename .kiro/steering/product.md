@@ -36,6 +36,7 @@ live demo, not feature count.
 
 ## Non-goals today
 No user accounts, databases, paid APIs, charts of stock prices, trading signals or investment recommendations.
+No bank-statement or personal-spending analysis (the "My money" workspace was removed in the 8 Dec scope cut).
 No rewrite of working modules.
 
 ## Naming rule
