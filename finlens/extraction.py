@@ -12,6 +12,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 from .documents import Document
+from .india_profile import prefer_consolidated
 from .numbers import UNIT_MULTIPLIERS, parse_number
 from .retrieval import Retriever
 from .verification import verify_quote, verify_value_on_page
@@ -157,7 +158,8 @@ def pages_context(doc: Document, pages: list[int], max_chars: int = 7000) -> str
 def extract_group(group: str, doc: Document, retriever: Retriever, llm, k_pages: int = 4
                   ) -> tuple[StatementMeta, list[Metric]]:
     spec = GROUPS[group]
-    pages = retriever.search_pages(spec["queries"], k_pages=k_pages)
+    pages = retriever.search_pages(spec["queries"], k_pages=k_pages + 4)
+    pages = prefer_consolidated(group, pages, doc, k=k_pages)   # Indian reports: standalone AND consolidated
     keys = [k for k, (_, g, _) in METRICS.items() if g == group]
     wanted = "\n".join(f"- {k}: {spec['hints'][k]}" for k in keys)
     prompt = (f"Extract these figures from the {spec['title']}.\n\nMetrics:\n{wanted}\n\n"

@@ -1,0 +1,8 @@
+symbol,metric,value_rupees
+# Hand-checked official figures (fallback / override for the XBRL answer key). One row per figure.
+# metric: revenue, net_income, eps_diluted, total_assets, total_liabilities, total_equity, cash,
+#         operating_cash_flow, capex
+# value_rupees: FULL rupees (₹4,812.6 crore = 48126000000); eps_diluted in ₹ per share.
+# Source: the company's CONSOLIDATED audited results for the year (press release / results PDF on NSE).
+# Example (delete the leading '#'):
+# TCS,revenue,2550000000000
