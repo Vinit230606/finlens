@@ -11,7 +11,7 @@ F2.3 Retrieval queries SHALL include Indian statement titles ("statement of prof
 
 ### Requirement F3: Large Indian reports
 F3.1 `MAX_PAGES` SHALL default to 600 and uploads SHALL allow 100 MB.
-F3.2 IF a report has more than `EMBED_MAX_CHUNKS` (default 1500) chunks THEN THE SYSTEM SHALL use keyword-only retrieval.
+F3.2 IF a report analysed live in the app has more than `EMBED_MAX_CHUNKS` (default 100) chunks THEN THE SYSTEM SHALL use keyword-only retrieval.
 
 ### Requirement F4: Scope guard
 F4.1 THE SYSTEM SHALL classify each report as financial (bank/NBFC/insurer) or non-financial and store it as `analysis["company_type"]`.

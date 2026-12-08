@@ -25,5 +25,7 @@ US 10-Ks remain supported as a secondary source.
     Assets = Liabilities + Equity hold)
   - `revenue` = **Revenue from operations** (never "Total income")
 - Units: ₹ crore / lakh handled in code; display with `human(..., "INR")` (₹x Cr).
-- Very large reports: above `EMBED_MAX_CHUNKS` chunks, use keyword-only retrieval to protect the free quota.
+- Very large reports: in **live** analyses, above `EMBED_MAX_CHUNKS` chunks (default **100**, the free tier's
+  per-minute embedding quota; the daily quota is 1,000) use keyword-only retrieval to protect the free quota.
+  Offline jobs (precompute, eval) wait for the quota instead, so samples get hybrid retrieval.
 - The deployed demo relies on **pre-analysed Indian samples**; NSE may block cloud servers.

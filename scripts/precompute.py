@@ -50,7 +50,7 @@ def main() -> int:
 
     for doc in docs:
         print(f"\n▶ {doc.title} ({len(doc.pages)} pages)")
-        print(f"  · Embedding {len(doc.chunks)} chunks (free tier: ~{config.EMBED_REQUESTS_PER_MIN}/min)")
+        print(f"  · Embedding {len(doc.chunks)} chunks (free tier: 100/min, 1,000/day; waits when needed)")
         retriever = build_retriever(doc, llm)
         result = analyze(doc, llm, retriever=retriever, progress=lambda m: print("  ·", m))
         if not args.no_statements:

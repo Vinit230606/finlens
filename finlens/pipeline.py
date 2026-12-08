@@ -16,6 +16,7 @@ from . import config
 from .analysis import balance_sheet_identity, compute_ratios
 from .documents import Document
 from .extraction import extract_all, metric_to_dict
+from .india_profile import company_type
 from .insights import red_flags, summarize
 from .retrieval import Retriever
 
@@ -23,7 +24,8 @@ from .retrieval import Retriever
 def build_retriever(doc: Document, llm=None, vectors: np.ndarray | None = None,
                     max_embed_chunks: int | None = None) -> Retriever:
     """max_embed_chunks: skip embeddings (BM25 only) for documents with more chunks than this.
-    The app passes the per-minute embedding quota so visitors don't wait for a call that will fail.
+    The app passes config.EMBED_MAX_CHUNKS so visitors don't wait for embedding calls the free quota
+    can't serve; offline jobs (precompute, eval) pass nothing and wait for the quota instead.
     It's a Gemini free-tier limit, so it doesn't apply to a local (private) model."""
     embedder, note = None, ""
     if llm is not None and config.USE_EMBEDDINGS and hasattr(llm, "embed"):
@@ -31,8 +33,8 @@ def build_retriever(doc: Document, llm=None, vectors: np.ndarray | None = None,
         if (vectors is None and max_embed_chunks is not None and not getattr(llm, "private", False)
                 and len(doc.chunks) > max_embed_chunks):
             embedder = None
-            note = (f"{len(doc.chunks)} chunks exceeds the embedding quota of {max_embed_chunks}/min "
-                    f"for live analyses")
+            note = (f"{len(doc.chunks)} chunks is over the live embedding limit of {max_embed_chunks} "
+                    f"(EMBED_MAX_CHUNKS)")
     r = Retriever(doc.chunks, embedder=embedder, vectors=vectors)
     r.note = r.note or note
     return r
@@ -93,6 +95,7 @@ def analyze(doc: Document, llm, retriever: Retriever | None = None, progress=Non
         "source": doc.source,
         "meta": doc.meta,
         "currency": currency,
+        "company_type": company_type(doc),     # added key only; old bundles just lack it (no version bump)
         "statements": [asdict(m) for m in metas],
         "metrics": [metric_to_dict(m) for m in metrics],
         "ratios": [asdict(r) for r in ratios],

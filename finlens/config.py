@@ -29,9 +29,9 @@ GEMINI_MODELS = [m.strip() for m in _secret(
     "GEMINI_MODELS", "gemini-flash-latest,gemini-2.5-flash,gemini-flash-lite-latest").split(",") if m.strip()]
 EMBED_MODEL = _secret("EMBED_MODEL", "gemini-embedding-001")
 USE_EMBEDDINGS = _secret("USE_EMBEDDINGS", "true").lower() in {"1", "true", "yes"}
-# Gemini free tier: 100 embedded texts per minute. Live analyses of bigger documents use BM25 only;
-# precompute and eval wait for the quota window instead.
-EMBED_REQUESTS_PER_MIN = int(_secret("EMBED_REQUESTS_PER_MIN", "100"))
+# Gemini free tier: 100 embedded texts per minute and 1,000 per day. Live analyses of documents with more
+# chunks than this use keyword-only (BM25) retrieval; precompute and eval wait for the quota window instead.
+EMBED_MAX_CHUNKS = int(_secret("EMBED_MAX_CHUNKS", "100"))
 
 # Private mode: a local model served by Ollama (https://ollama.com). Nothing leaves the machine.
 DEFAULT_MODE = _secret("DEFAULT_MODE", "cloud").lower()          # "cloud" | "private"
@@ -46,7 +46,7 @@ SEC_USER_AGENT = _secret("SEC_USER_AGENT", "")
 # Abuse protection for the public demo
 MAX_CALLS_PER_SESSION = int(_secret("MAX_CALLS_PER_SESSION", "40"))
 MAX_CALLS_PER_DAY = int(_secret("MAX_CALLS_PER_DAY", "500"))
-MAX_PAGES = int(_secret("MAX_PAGES", "400"))
+MAX_PAGES = int(_secret("MAX_PAGES", "600"))                   # large Indian annual reports run 400+ pages
 
 CACHE_DIR = ROOT / ".cache"
 SAMPLES_DIR = Path(_secret("SAMPLES_DIR", str(ROOT / "samples")))

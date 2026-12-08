@@ -28,12 +28,16 @@ Keep any concept variants added during the India spec.
 ## 3. finlens/config.py and .env.example
 ```python
 MAX_PAGES = int(_secret("MAX_PAGES", "600"))                   # large Indian annual reports run 400+ pages
-EMBED_MAX_CHUNKS = int(_secret("EMBED_MAX_CHUNKS", "1500"))     # above this, keyword-only search (saves quota)
+EMBED_MAX_CHUNKS = int(_secret("EMBED_MAX_CHUNKS", "100"))      # above this, keyword-only search (saves quota)
+# (changed from 1500 on 8 Dec: the free embedding quota is 100 texts/min and 1,000/day; replaces the earlier
+#  EMBED_REQUESTS_PER_MIN setting)
 ```
-`.env.example`: `MAX_PAGES=600` and add `EMBED_MAX_CHUNKS=1500`.
+`.env.example`: `MAX_PAGES=600` and add `EMBED_MAX_CHUNKS=100`.
 
 ## 4. finlens/pipeline.py
-- `build_retriever`: only pass `embedder=llm.embed` when `len(doc.chunks) <= config.EMBED_MAX_CHUNKS`.
+- `build_retriever`: skip embeddings when `len(doc.chunks) > max_embed_chunks`; the app passes
+  `config.EMBED_MAX_CHUNKS` for live analyses. Offline jobs pass nothing and wait for the quota (as implemented),
+  and a local (private) model is never capped.
 - `analyze()` result: add `"company_type": company_type(doc)` (import from `.india_profile`).
   This adds a key only; `PIPELINE_VERSION` stays the same (old samples still load; they just lack the key).
 

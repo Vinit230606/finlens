@@ -114,7 +114,7 @@ def run_analysis(doc: Document, persist_to=config.CACHE_DIR) -> None:
         return
     try:
         with st.status("Analysing the report…", expanded=True) as status:
-            retriever = build_retriever(doc, llm, max_embed_chunks=config.EMBED_REQUESTS_PER_MIN)
+            retriever = build_retriever(doc, llm, max_embed_chunks=config.EMBED_MAX_CHUNKS)
             result = analyze(doc, llm, retriever=retriever, progress=status.write)
             status.update(label=f"Done in {result['run']['seconds']} s · {result['run']['llm_calls']} AI calls",
                           state="complete", expanded=False)
@@ -190,7 +190,9 @@ def report_sidebar() -> None:
     with st.sidebar:
         llm = get_llm()
         source = st.radio("Report source",
-                          ["Sample reports", "Upload a PDF", "NSE company (India)", "US 10-K (SEC)"])
+                          ["Sample reports", "Upload a PDF", "NSE company (India)", "US 10-K (SEC)"],
+                          help="Upload works for any Indian annual report. NSE download is a shortcut that NSE "
+                               "sometimes blocks; US 10-Ks are supported too.")
 
         if source == "Sample reports":
             samples = list_bundles(config.SAMPLES_DIR)
@@ -207,7 +209,9 @@ def report_sidebar() -> None:
                 st.caption("Samples are pre-analysed, so they open instantly and use no AI quota.")
 
         elif source == "Upload a PDF":
-            up = st.file_uploader("Annual report (text-based PDF)", type=["pdf"])
+            up = st.file_uploader("Annual report (text-based PDF)", type=["pdf"],
+                                  help="Get it from nseindia.com / bseindia.com (Corporate filings → Annual reports) "
+                                       "or the company's investor-relations page. Up to 100 MB.")
             title = st.text_input("Company / report name", value=(up.name.rsplit(".", 1)[0] if up else ""))
             if st.button("Analyse", type="primary", disabled=up is None or llm is None, width="stretch"):
                 try:

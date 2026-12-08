@@ -287,7 +287,7 @@ def test_build_retriever_skips_embeddings_over_live_quota(report_pdf):
             return np.ones((len(texts), 2)) / np.sqrt(2)
 
     r = build_retriever(doc, EmbedLLM(), max_embed_chunks=len(doc.chunks) - 1)
-    assert r.mode == "bm25" and not calls and "exceeds the embedding quota" in r.note
+    assert r.mode == "bm25" and not calls and "EMBED_MAX_CHUNKS" in r.note
     assert build_retriever(doc, EmbedLLM(), max_embed_chunks=len(doc.chunks)).mode == "hybrid"
 
     class LocalLLM(EmbedLLM):   # the cap is a Gemini free-tier limit; a local model has none
