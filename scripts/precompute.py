@@ -29,7 +29,8 @@ def main() -> int:
     args = p.parse_args()
 
     out = Path(args.out)
-    llm = GeminiLLM(budget=Budget(10_000), daily=None)
+    # Offline job: wait out the per-minute embedding quota so samples get hybrid retrieval.
+    llm = GeminiLLM(budget=Budget(10_000), daily=None, wait_for_quota=True)
     docs = []
     for t in args.ticker:
         print(f"Fetching {t} 10-K from SEC EDGAR…")
@@ -40,13 +41,14 @@ def main() -> int:
 
     for doc in docs:
         print(f"\n▶ {doc.title} ({len(doc.pages)} pages)")
+        print(f"  · Embedding {len(doc.chunks)} chunks (free tier: ~{config.EMBED_REQUESTS_PER_MIN}/min)")
         retriever = build_retriever(doc, llm)
         result = analyze(doc, llm, retriever=retriever, progress=lambda m: print("  ·", m))
         save_bundle(out, doc, result, retriever)
         v = result["verification"]
         print(f"  ✓ saved · figures verified {v['figures_verified'] + v['figures_relocated']}/{v['figures_found']} · "
               f"flags {v['flags_kept']} (removed {v['flags_removed']}) · {result['run']['llm_calls']} calls · "
-              f"{result['run']['seconds']} s")
+              f"{result['run']['seconds']} s · retrieval {retriever.mode} {retriever.note}".rstrip())
     return 0
 
 

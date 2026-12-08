@@ -108,6 +108,18 @@ def test_check_text_against_pool():
     assert 'class="num-bad"' in html
 
 
+def test_percent_backed_by_rate_row_without_percent_sign():
+    # Regression (AAPL 10-K p. 36): the table prints "Effective tax rate | 17.0 | 15.6 | 24.1" with no %,
+    # so the summary's correct "17.0%" and "15.6%" were shown red.
+    source = ("Provision for income taxes | 27,062 | 20,719 | 29,749\n"
+              "Effective tax rate | 17.0 | 15.6 | 24.1\n"
+              "Units shipped | 18.0 | 12.5")
+    pool = build_pool([source])
+    ok = {c.raw: c.verified for c in check_text(
+        "The effective tax rate rose to 17.0% from 15.6%; not 18.0% or 12.5%.", pool)}
+    assert ok == {"17.0%": True, "15.6%": True, "18.0%": False, "12.5%": False}
+
+
 def test_rounding_tolerance():
     pool = build_pool(["Total net sales 394,328 (in millions)"])
     ok = {c.raw: c.verified for c in check_text("Sales of $394.3 billion or $394 billion; not $401 billion", pool)}
@@ -141,6 +153,80 @@ def test_hybrid_with_fake_embedder(report_pdf):
         raise RuntimeError("quota")
 
     assert Retriever(doc.chunks, embedder=broken).mode == "bm25"  # graceful fallback
+
+
+def _quota_error(message: str = "Embed content requests per minute limit exceeded"):
+    from google.genai import errors
+
+    return errors.ClientError(429, {"error": {"code": 429, "message": message, "status": "RESOURCE_EXHAUSTED"}})
+
+
+class _FakeEmbedModels:
+    """Stands in for client.models: fails with the given errors first, then succeeds."""
+
+    def __init__(self, failures):
+        self.failures = list(failures)
+        self.calls = 0
+
+    def embed_content(self, model, contents, config):
+        from types import SimpleNamespace
+
+        self.calls += 1
+        if self.failures:
+            raise self.failures.pop(0)
+        return SimpleNamespace(embeddings=[SimpleNamespace(values=[1.0, 0.0]) for _ in contents])
+
+
+def _llm_with_fake_embeddings(monkeypatch, failures, wait):
+    from types import SimpleNamespace
+
+    from finlens import llm as llm_mod
+
+    monkeypatch.setattr(llm_mod.time, "sleep", lambda s: None)
+    llm = llm_mod.GeminiLLM(api_key="test-key", daily=None, wait_for_quota=wait)
+    models = _FakeEmbedModels(failures)
+    llm.client = SimpleNamespace(models=models)
+    return llm, models
+
+
+def test_embed_waits_out_per_minute_quota_when_asked(monkeypatch):
+    # Regression (AAPL 10-K, 283 chunks): the free tier allows 100 embedded texts per minute; retrying
+    # after 3 s and 6 s stayed inside the same minute, so retrieval silently fell back to BM25.
+    llm, models = _llm_with_fake_embeddings(monkeypatch, [_quota_error()], wait=True)
+    vecs = llm.embed(["a", "b"])
+    assert vecs.shape == (2, 2) and models.calls == 2 and llm.quota_waits == 1
+
+
+def test_embed_fails_fast_on_quota_for_live_use_and_on_daily_quota(monkeypatch):
+    llm, models = _llm_with_fake_embeddings(monkeypatch, [_quota_error()], wait=False)
+    with pytest.raises(Exception):
+        llm.embed(["a"])
+    assert models.calls == 1                  # no pointless retries inside the same minute
+
+    llm, models = _llm_with_fake_embeddings(
+        monkeypatch, [_quota_error("Embed content requests per day limit exceeded")], wait=True)
+    with pytest.raises(Exception):
+        llm.embed(["a"])
+    assert models.calls == 1 and llm.quota_waits == 0   # waiting can't fix a daily quota
+
+
+def test_build_retriever_skips_embeddings_over_live_quota(report_pdf):
+    doc = load_pdf(report_pdf, "Example")
+    calls = []
+
+    class EmbedLLM:
+        def embed(self, texts, task):
+            calls.append(len(texts))
+            return np.ones((len(texts), 2)) / np.sqrt(2)
+
+    r = build_retriever(doc, EmbedLLM(), max_embed_chunks=len(doc.chunks) - 1)
+    assert r.mode == "bm25" and not calls and "exceeds the embedding quota" in r.note
+    assert build_retriever(doc, EmbedLLM(), max_embed_chunks=len(doc.chunks)).mode == "hybrid"
+
+    def quota(texts, task):
+        raise _quota_error()
+
+    assert Retriever(doc.chunks, embedder=quota).note == "embedding quota reached"
 
 
 # --------------------------------------------------------------------------

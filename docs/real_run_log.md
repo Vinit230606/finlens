@@ -60,6 +60,20 @@ quote-check feature on this report (issue 3).
 4. Minor: `XMLParsedAsHTMLWarning` from BeautifulSoup on SEC inline-XBRL files. It's harmless, but it clutters logs.
 5. Speed: about 30–45 s per call with `gemini-3.6-flash`. `gemini-3.5-flash-lite` answered a test prompt in 1.3 s.
 
+### Fixes (task 2.1)
+
+- **Issue 1 (embeddings):** `GeminiLLM(wait_for_quota=True)` waits 61 s for the per-minute window on a 429 and
+  then continues (at most 5 waits per batch; a per-day 429 fails at once). `precompute.py` and `run_eval.py` use it,
+  and eval caches chunk embeddings in `eval/cache/`. Live app analyses skip embeddings when a document has more
+  than `EMBED_REQUESTS_PER_MIN` (100) chunks, and the caption says why. Live check on AAPL: `hybrid`, 283×768
+  vectors, 2 quota waits, 134 s. Without waiting, a 429 now fails at once instead of retrying inside the same minute.
+  Regression tests: `test_embed_waits_out_per_minute_quota_when_asked`,
+  `test_embed_fails_fast_on_quota_for_live_use_and_on_daily_quota`, `test_build_retriever_skips_embeddings_over_live_quota`.
+- **Issue 2 (percent false alarm):** `build_pool` also accepts bare numbers as percentages, but only on table rows
+  whose label says rate / margin / percent / yield (`rate_row_numbers`). Regression test:
+  `test_percent_backed_by_rate_row_without_percent_sign` (it also checks that an unrelated "18.0" doesn't back an "18.0%").
+  Checker stress test, 3,000 trials, seed 7: identical before and after (false alarms 0.02%, detection 99.7%).
+
 ### UI checks (to do in the browser)
 
 The analysis is saved in `.cache/`, so selecting **SEC 10-K → AAPL** in the app should load it instantly.

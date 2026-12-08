@@ -59,9 +59,23 @@ class DailyCounter:
 GLOBAL_DAILY = DailyCounter(config.MAX_CALLS_PER_DAY)
 
 
+def _is_per_minute_quota(e: Exception) -> bool:
+    """A 429 for a per-minute limit (waiting helps), not a per-day one (waiting doesn't)."""
+    if getattr(e, "code", None) != 429:
+        return False
+    msg = str(e).lower()
+    return "per day" not in msg and "perday" not in msg
+
+
 class GeminiLLM:
+    QUOTA_WAIT_S = 61.0      # per-minute quota windows reset after a minute
+    MAX_QUOTA_WAITS = 5      # per batch; then give up (e.g. the daily quota is gone)
+
     def __init__(self, api_key: str | None = None, models: list[str] | None = None,
-                 budget: Budget | None = None, daily: DailyCounter | None = GLOBAL_DAILY):
+                 budget: Budget | None = None, daily: DailyCounter | None = GLOBAL_DAILY,
+                 wait_for_quota: bool = False):
+        """wait_for_quota: on a per-minute embedding quota error, wait for the window to reset
+        instead of failing. For offline jobs (precompute, eval), not for interactive visitors."""
         from google import genai
 
         key = api_key or config.GEMINI_API_KEY
@@ -71,6 +85,8 @@ class GeminiLLM:
         self.models = models or config.GEMINI_MODELS
         self.budget = budget
         self.daily = daily
+        self.wait_for_quota = wait_for_quota
+        self.quota_waits = 0
         self._active = 0
         self.calls = 0
         self.last_model = ""
@@ -134,17 +150,29 @@ class GeminiLLM:
         for i in range(0, len(texts), 100):  # API batch limit
             batch = [t[:6000] for t in texts[i:i + 100]]
             self._charge()
-            for attempt in range(3):
+            attempt = waits = 0
+            while True:
                 try:
                     res = self.client.models.embed_content(
                         model=config.EMBED_MODEL, contents=batch,
                         config=types.EmbedContentConfig(task_type=task, output_dimensionality=dim))
                     vectors.extend(e.values for e in res.embeddings)
                     break
-                except Exception:
-                    if attempt == 2:
+                except Exception as e:
+                    if getattr(e, "code", None) == 429:
+                        # Free tier: 100 embedded texts per minute. Retrying within the same
+                        # minute can't succeed, so either wait for the window or fail fast.
+                        if (not self.wait_for_quota or not _is_per_minute_quota(e)
+                                or waits >= self.MAX_QUOTA_WAITS):
+                            raise
+                        waits += 1
+                        self.quota_waits += 1
+                        time.sleep(self.QUOTA_WAIT_S)
+                        continue
+                    attempt += 1
+                    if attempt >= 3:
                         raise
-                    time.sleep(3 * (attempt + 1))
+                    time.sleep(3 * attempt)
         arr = np.asarray(vectors, dtype=np.float32)
         norms = np.linalg.norm(arr, axis=1, keepdims=True)
         return arr / np.clip(norms, 1e-8, None)

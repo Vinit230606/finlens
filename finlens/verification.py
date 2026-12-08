@@ -134,6 +134,27 @@ class EvidencePool:
         return asdict(self)
 
 
+# Row labels whose bare numbers are percentages, e.g. "Effective tax rate | 17.0 | 15.6".
+RATE_LABEL_RE = re.compile(r"\b(?:rates?|margins?|percent|percentages?|yields?)\b|%", re.I)
+
+
+def rate_row_numbers(text: str) -> list[float]:
+    """Bare numbers on table rows labelled as a rate/margin/percentage.
+
+    Statements often print "Effective tax rate | 17.0" without a % sign, while a summary
+    writes "17.0%". Only rows whose label (the text before the first number) says it's a
+    rate count, so an unrelated "17.0" elsewhere can't back a "17.0%".
+    """
+    out: list[float] = []
+    for line in text.splitlines():
+        ms = find_numbers(line)
+        if not ms or not RATE_LABEL_RE.search(line[:ms[0].start]):
+            continue
+        out += [m.base for m in ms
+                if not (m.is_percent or m.is_year or m.grouped or m.scale or m.currency)]
+    return out
+
+
 def build_pool(source_texts: list[str], figures: list[float] | None = None,
                ratios: list[tuple[float, str]] | None = None,
                multipliers: tuple[float, ...] | None = None) -> EvidencePool:
@@ -157,6 +178,7 @@ def build_pool(source_texts: list[str], figures: list[float] | None = None,
             else:
                 for mult in mults:
                     amounts.append((m.base * mult, "source text"))
+        percents += [(v, "source text") for v in rate_row_numbers(text)]
     for f in figures or []:
         amounts.append((f, "extracted figure"))
     for value, unit in ratios or []:

@@ -20,11 +20,20 @@ from .insights import red_flags, summarize
 from .retrieval import Retriever
 
 
-def build_retriever(doc: Document, llm=None, vectors: np.ndarray | None = None) -> Retriever:
-    embedder = None
+def build_retriever(doc: Document, llm=None, vectors: np.ndarray | None = None,
+                    max_embed_chunks: int | None = None) -> Retriever:
+    """max_embed_chunks: skip embeddings (BM25 only) for documents with more chunks than this.
+    The app passes the per-minute embedding quota so visitors don't wait for a call that will fail."""
+    embedder, note = None, ""
     if llm is not None and config.USE_EMBEDDINGS and hasattr(llm, "embed"):
         embedder = llm.embed
-    return Retriever(doc.chunks, embedder=embedder, vectors=vectors)
+        if vectors is None and max_embed_chunks is not None and len(doc.chunks) > max_embed_chunks:
+            embedder = None
+            note = (f"{len(doc.chunks)} chunks exceeds the embedding quota of {max_embed_chunks}/min "
+                    f"for live analyses")
+    r = Retriever(doc.chunks, embedder=embedder, vectors=vectors)
+    r.note = r.note or note
+    return r
 
 
 def _pick_currency(metas) -> str:
@@ -91,6 +100,7 @@ def analyze(doc: Document, llm, retriever: Retriever | None = None, progress=Non
         "verification": report,
         "run": {
             "retrieval_mode": retriever.mode,
+            "retrieval_note": getattr(retriever, "note", ""),
             "llm_calls": getattr(llm, "calls", 0) - calls_before,
             "model": getattr(llm, "last_model", ""),
             "seconds": round(time.perf_counter() - t0, 1),

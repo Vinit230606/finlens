@@ -29,6 +29,9 @@ GEMINI_MODELS = [m.strip() for m in _secret(
     "GEMINI_MODELS", "gemini-flash-latest,gemini-2.5-flash,gemini-flash-lite-latest").split(",") if m.strip()]
 EMBED_MODEL = _secret("EMBED_MODEL", "gemini-embedding-001")
 USE_EMBEDDINGS = _secret("USE_EMBEDDINGS", "true").lower() in {"1", "true", "yes"}
+# Gemini free tier: 100 embedded texts per minute. Live analyses of bigger documents use BM25 only;
+# precompute and eval wait for the quota window instead.
+EMBED_REQUESTS_PER_MIN = int(_secret("EMBED_REQUESTS_PER_MIN", "100"))
 
 # SEC asks every client to identify itself: "Your Name your@email.com"
 SEC_USER_AGENT = _secret("SEC_USER_AGENT", "")

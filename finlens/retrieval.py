@@ -32,12 +32,15 @@ class Retriever:
         self.embedder = embedder
         self.vectors = vectors
         self.mode = "hybrid" if vectors is not None else "bm25"
+        self.note = ""       # why retrieval is keyword-only, shown in the UI
         if self.vectors is None and embedder is not None and chunks:
             try:
                 self.vectors = embedder([c.text for c in chunks], "RETRIEVAL_DOCUMENT")
                 self.mode = "hybrid"
-            except Exception:
+            except Exception as e:
                 self.vectors, self.mode = None, "bm25"
+                quota = getattr(e, "code", None) == 429
+                self.note = "embedding quota reached" if quota else f"embeddings failed ({type(e).__name__})"
 
     def _bm25_ranks(self, query: str, k: int) -> list[int]:
         scores = self.bm25.get_scores(tokenize(query))

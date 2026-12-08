@@ -89,7 +89,7 @@ def run_analysis(doc: Document, persist_to=config.CACHE_DIR) -> None:
         return
     try:
         with st.status("Analysing the report…", expanded=True) as status:
-            retriever = build_retriever(doc, llm)
+            retriever = build_retriever(doc, llm, max_embed_chunks=config.EMBED_REQUESTS_PER_MIN)
             result = analyze(doc, llm, retriever=retriever, progress=status.write)
             status.update(label=f"Done in {result['run']['seconds']} s · {result['run']['llm_calls']} AI calls",
                           state="complete", expanded=False)
@@ -240,7 +240,10 @@ run = analysis.get("run", {})
 mm, rm = metric_map(analysis), ratio_map(analysis)
 
 st.header(analysis["title"])
-st.caption(f"{len(doc.pages)} pages · source: {analysis['source']} · retrieval: {run.get('retrieval_mode', '?')} · "
+retrieval = run.get("retrieval_mode", "?")
+if run.get("retrieval_note"):
+    retrieval += f" ({run['retrieval_note']})"
+st.caption(f"{len(doc.pages)} pages · source: {analysis['source']} · retrieval: {retrieval} · "
            f"model: {run.get('model') or '—'} · {run.get('llm_calls', '?')} AI calls · {run.get('seconds', '?')} s")
 
 trusted = v["figures_verified"] + v["figures_relocated"]

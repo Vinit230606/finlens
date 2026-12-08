@@ -1,14 +1,14 @@
 {
-  "trials": 2000,
-  "true_numbers_checked": 4000,
-  "false_alarm_rate_pct": 0.0,
+  "trials": 3000,
+  "true_numbers_checked": 6000,
+  "false_alarm_rate_pct": 0.02,
   "detection_rate_pct": {
     "invented_percent": 100.0,
-    "large": 100.0,
-    "medium": 99.0,
+    "large": 99.8,
+    "medium": 98.7,
     "scale": 100.0,
-    "small": 98.7,
+    "small": 98.6,
     "transpose": 100.0
   },
-  "overall_detection_pct": 99.8
+  "overall_detection_pct": 99.7
 }

@@ -24,6 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+import numpy as np  # noqa: E402
+
 from finlens import edgar  # noqa: E402
 from finlens.extraction import METRICS, extract_all  # noqa: E402
 from finlens.llm import Budget, GeminiLLM  # noqa: E402
@@ -45,14 +47,21 @@ def correct(pred: float | None, truth: float | None) -> bool:
 def evaluate_ticker(ticker: str, llm) -> list[dict]:
     doc = edgar.load_10k(ticker, cache_dir=CACHE)
     gt = edgar.fetch_ground_truth(doc.meta["cik"], doc.meta["accession"], doc.meta["report_date"], CACHE)
-    retriever = build_retriever(doc, llm)
+    # Chunk embeddings don't depend on prompts or queries, so cache them across eval runs.
+    emb_path = CACHE / f"{doc.doc_id}.emb.npy"
+    vectors = np.load(emb_path).astype(np.float32) if emb_path.exists() else None
+    if vectors is not None and len(vectors) != len(doc.chunks):
+        vectors = None
+    retriever = build_retriever(doc, llm, vectors=vectors)
+    if vectors is None and retriever.vectors is not None:
+        np.save(emb_path, retriever.vectors.astype(np.float16))
     _, metrics = extract_all(doc, retriever, llm)
     rows = []
     for m in metrics:
         truth = gt.get(m.key)
         rows.append({
             "ticker": ticker, "metric": m.key, "truth": truth, "pred": m.current, "raw": m.current_raw,
-            "page": m.page, "status": m.status, "trusted": m.trusted,
+            "page": m.page, "status": m.status, "trusted": m.trusted, "retrieval": retriever.mode,
             "correct": correct(m.current, truth) if truth is not None else None,
         })
     return rows
@@ -89,7 +98,8 @@ def main() -> int:
     tickers = [t.strip().upper() for t in (args.tickers.split(",") if args.tickers else
                (ROOT / "eval" / "tickers.txt").read_text().split()) if t.strip()]
 
-    llm = GeminiLLM(budget=Budget(10_000), daily=None)
+    # Offline job: wait out the per-minute embedding quota so eval uses hybrid retrieval like the samples.
+    llm = GeminiLLM(budget=Budget(10_000), daily=None, wait_for_quota=True)
     rows: list[dict] = []
     for i, t in enumerate(tickers, 1):
         try:
@@ -97,7 +107,8 @@ def main() -> int:
             rows += got
             ok = sum(1 for r in got if r["correct"])
             n = sum(1 for r in got if r["truth"] is not None)
-            print(f"[{i}/{len(tickers)}] {t}: {ok}/{n} correct")
+            mode = got[0]["retrieval"] if got else "?"
+            print(f"[{i}/{len(tickers)}] {t}: {ok}/{n} correct (retrieval: {mode})")
         except Exception as e:
             print(f"[{i}/{len(tickers)}] {t}: ERROR {e}")
         time.sleep(args.delay)
