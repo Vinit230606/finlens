@@ -92,8 +92,8 @@ def test_nse_blocking_gives_friendly_error(tmp_path):
 
 
 def test_truncated_download_is_rejected_and_not_cached(tmp_path):
-    # Regression (Nestle India FY2026): the connection dropped after 1.7 of 19.7 MB; the partial file was cached
-    # and later loaded as a 0-page PDF, reported as "Scanned PDFs aren't supported".
+    # Safety net: a download shorter than its Content-Length must not be cached (it would later load as an
+    # empty PDF and be reported as a scanned report).
     from types import SimpleNamespace
 
     class Session:

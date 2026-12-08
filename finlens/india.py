@@ -104,8 +104,8 @@ class NSEClient:
             raise NSEError(f"Couldn't download the report ({e}).") from e
         if r.status_code != 200:
             raise NSEError(f"NSE refused the download (HTTP {r.status_code}).")
-        # A dropped connection can end a large download early (Nestle FY2026: 1.7 of 19.7 MB). Never cache or
-        # parse a partial file: it would load as an empty PDF and look like a scanned report.
+        # A dropped connection can end a large download early. Never cache or parse a partial file: it would
+        # load as an empty PDF and look like a scanned report.
         expected = (getattr(r, "headers", None) or {}).get("Content-Length")
         if expected and expected.isdigit() and int(expected) != len(r.content):
             raise NSEError(f"The download was cut short ({len(r.content):,} of {int(expected):,} bytes). "
