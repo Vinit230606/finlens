@@ -37,6 +37,8 @@ GROUPS = {
             "consolidated statements of operations total net sales revenue operating income net income",
             "consolidated statement of profit and loss revenue from operations profit for the year",
             "earnings per share diluted basic net income per share",
+            # e.g. Coca-Cola: "CONSOLIDATED STATEMENTS OF INCOME" with "Net Operating Revenues"
+            "consolidated statements of income net operating revenues operating income consolidated net income",
         ],
         "hints": {
             "revenue": "Total revenue / Total net sales / Revenue from operations (not 'Total income' that includes other income)",
@@ -50,6 +52,8 @@ GROUPS = {
         "queries": [
             "consolidated balance sheets total assets total liabilities shareholders equity",
             "balance sheet total equity and liabilities cash and cash equivalents",
+            # The equity half of a balance sheet often continues on the next page
+            "total liabilities total equity total liabilities and equity shareowners stockholders equity",
         ],
         "hints": {
             "total_assets": "Total assets",

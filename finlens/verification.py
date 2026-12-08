@@ -138,17 +138,32 @@ class EvidencePool:
 RATE_LABEL_RE = re.compile(r"\b(?:rates?|margins?|percent|percentages?|yields?)\b|%", re.I)
 
 
-def rate_row_numbers(text: str) -> list[float]:
-    """Bare numbers on table rows labelled as a rate/margin/percentage.
+# Sentences that introduce a table of percentages, e.g. "... as a percentage of Company net operating revenues
+# is as follows:" or "... on a percentage basis is as follows:" (rows are then labelled by segment, not by rate).
+PERCENT_TABLE_INTRO_RE = re.compile(r"\bpercentages?\b|\(\s*%\s*\)|\bin\s+%", re.I)
 
-    Statements often print "Effective tax rate | 17.0" without a % sign, while a summary
-    writes "17.0%". Only rows whose label (the text before the first number) says it's a
-    rate count, so an unrelated "17.0" elsewhere can't back a "17.0%".
+
+def rate_row_numbers(text: str) -> list[float]:
+    """Bare numbers that the source presents as percentages without a % sign.
+
+    Statements often print "Effective tax rate | 17.0" or a segment table introduced by
+    "as a percentage of net revenues" without % signs, while a summary writes "17.0%".
+    Only two cases count, so an unrelated "17.0" elsewhere can't back a "17.0%":
+    * a row whose label (the text before the first number) says rate/margin/percent/yield;
+    * a "|" table row directly under a line that says the table is in percentages.
     """
     out: list[float] = []
+    percent_table = False
     for line in text.splitlines():
+        if not line.strip():
+            continue
+        if "|" not in line:
+            percent_table = bool(PERCENT_TABLE_INTRO_RE.search(line))
         ms = find_numbers(line)
-        if not ms or not RATE_LABEL_RE.search(line[:ms[0].start]):
+        if not ms:
+            continue
+        in_table = percent_table and "|" in line
+        if not (in_table or RATE_LABEL_RE.search(line[:ms[0].start])):
             continue
         out += [m.base for m in ms
                 if not (m.is_percent or m.is_year or m.grouped or m.scale or m.currency)]

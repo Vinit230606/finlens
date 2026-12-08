@@ -39,8 +39,12 @@ class Retriever:
                 self.mode = "hybrid"
             except Exception as e:
                 self.vectors, self.mode = None, "bm25"
-                quota = getattr(e, "code", None) == 429
-                self.note = "embedding quota reached" if quota else f"embeddings failed ({type(e).__name__})"
+                if getattr(e, "code", None) != 429:
+                    self.note = f"embeddings failed ({type(e).__name__})"
+                elif "per day" in str(e).lower():
+                    self.note = "daily embedding quota reached"
+                else:
+                    self.note = "embedding quota reached"
 
     def _bm25_ranks(self, query: str, k: int) -> list[int]:
         scores = self.bm25.get_scores(tokenize(query))

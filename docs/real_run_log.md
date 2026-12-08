@@ -83,3 +83,50 @@ The analysis is saved in `.cache/`, so selecting **SEC 10-K → AAPL** in the ap
 - [ ] Disclaimer visible
 - [ ] JSON download works
 - [ ] Caption shows the retrieval mode (this cached run will show `bm25` because of issue 1)
+
+## Runs 2–3: KO and NVDA 10-Ks (task 2.1)
+
+Run with `scripts/precompute.py --ticker KO --ticker NVDA --out .cache` (the same pipeline the samples use).
+
+| | KO (FY ended 2025-12-31) | NVDA (FY ended 2026-01-25) |
+|---|---|---|
+| Document | 156 pages, 710 chunks | 90 pages, 405 chunks |
+| Model | `gemini-3.5-flash` (fallback) | `gemini-3.5-flash-lite` (fallback) |
+| LLM calls / time | 5 / 181.3 s | 5 / 159.6 s |
+| Retrieval | `bm25` (embedding quota reached) | `bm25` (embedding quota reached) |
+| Figures found / verified | **4/10** / 4 | 10/10 / 10 |
+| Summary numbers backed | 12/20 | 15/15 |
+| Red flags kept / removed | 2 (impairment) / 0 | 1 (customer concentration) / 0 |
+| Balance-sheet identity | skipped | pass |
+
+### Issues found and fixed
+
+4. **KO: income statement never retrieved, so all 4 income figures were missing.** KO titles it "CONSOLIDATED
+   STATEMENTS OF INCOME" with "Net Operating Revenues". Every income query used "statements of operations" or
+   "net sales" wording, so the statement page (p. 79) ranked below MD&A and notes pages (pp. 84, 64, 73). The
+   equity half of the balance sheet (p. 80) was also missed. Fix: one extra query each for income ("consolidated
+   statements of income net operating revenues …") and balance sheet ("total liabilities total equity …"). BM25
+   ranking afterwards: KO income [84, **79**, 80, 136], balance [79, 84, **80**, 106]; the AAPL and NVDA statement
+   pages stay ranked first. Regression test: `test_income_queries_cover_statements_of_income_naming`.
+   XBRL check after the fix: **KO 8/9 correct** (before: 4 found).
+5. **KO: 8 red percentages that are printed in the report.** Page 64 says "… as a percentage of Company net
+   operating revenues is as follows:" and then lists `EMEA | 22.6 | 21.8` without `%`. `rate_row_numbers` now also
+   accepts bare numbers in a `|` table directly under a line that says the table is in percentages. Regression test
+   extends `test_percent_backed_by_rate_row_without_percent_sign` (an unrelated table's "33.5" still doesn't back
+   "33.5%"). Checker stress test, 3,000 trials: unchanged (false alarms 0.02%, detection 99.7%).
+6. **Embedding daily quota.** The free tier also caps embeddings at **1,000 texts per day**
+   (`EmbedContentRequestsPerDayPerUserPerProjectPerModel-FreeTier`). Today's testing used it up, so KO and NVDA
+   ran BM25-only. The 3 US 10-Ks need about 1,400 embeddings (283 + 710 + 405), which is more than a day's quota.
+   The retriever's note now says "daily embedding quota reached" when that is the cause.
+7. **Model fallback was sticky.** After one 503 on `gemini-3.6-flash`, every later call started from the
+   fallback models. The AAPL eval call then failed with "All Gemini models are unavailable" when the last model was
+   busy. Each call now starts from the preferred model. Regression test:
+   `test_generate_returns_to_preferred_model_after_transient_outage`.
+
+### Quick XBRL check (`eval.run_eval --tickers KO,AAPL,NVDA`, BM25 only, before fix 7)
+
+KO 8/9, NVDA 9/9, AAPL failed (issue 7). On the 18 figures with ground truth: extraction accuracy 94.4%,
+coverage 100%. The one miss is KO total equity: the extractor took "Total Equity | 34,275", which includes
+noncontrolling interests, while XBRL `StockholdersEquity` is the parent-only 32,169. The value is correct on the
+page but is a different concept from the ground truth. This is left for task 5.2, because switching to the
+parent-only value would break Assets = Liabilities + Equity for companies with noncontrolling interests.

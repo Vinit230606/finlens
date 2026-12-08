@@ -119,6 +119,16 @@ def test_percent_backed_by_rate_row_without_percent_sign():
         "The effective tax rate rose to 17.0% from 15.6%; not 18.0% or 12.5%.", pool)}
     assert ok == {"17.0%": True, "15.6%": True, "18.0%": False, "12.5%": False}
 
+    # Regression (KO 10-K p. 64): segment shares in a table introduced as "a percentage of" revenues.
+    source = ("Information about our net operating revenues by operating segment as a percentage of Company net "
+              "operating revenues is as follows:\nYear Ended December 31, | 2025 | 2024\n"
+              "EMEA | 22.6 | 21.8\nNorth America | 40.8 | 40.1\n"
+              "Unit case volume grew in the following markets:\nEMEA | 33.5 | 32.0")
+    ok = {c.raw: c.verified for c in check_text(
+        "EMEA was 22.6% of revenues (21.8% in 2024) and North America 40.8%; volume grew 33.5%.",
+        build_pool([source]))}
+    assert ok == {"22.6%": True, "21.8%": True, "40.8%": True, "33.5%": False}
+
 
 def test_rounding_tolerance():
     pool = build_pool(["Total net sales 394,328 (in millions)"])
@@ -189,6 +199,35 @@ def _llm_with_fake_embeddings(monkeypatch, failures, wait):
     return llm, models
 
 
+def test_income_queries_cover_statements_of_income_naming():
+    # Regression (KO 10-K): the income queries all said "statements of operations" / "net sales", so in the
+    # 156-page filing the "CONSOLIDATED STATEMENTS OF INCOME" page (with "Net Operating Revenues") fell out of
+    # the top 4 and no income-statement figure was extracted. That ranking failure needs the whole filing to
+    # reproduce (small corpora distort BM25 IDF), so this guards the fix itself: a query in the
+    # "statements of income" naming exists and ranks the statement first among snippets of the pages that
+    # outranked it (KO pp. 84, 64, 73). Real-filing result: docs/real_run_log.md.
+    from finlens.documents import Document, Page
+    from finlens.extraction import GROUPS
+
+    statement = ("THE COCA-COLA COMPANY AND SUBSIDIARIES\nCONSOLIDATED STATEMENTS OF INCOME\n"
+                 "(In millions except per share data)\nYear Ended December 31, | 2025 | 2024 | 2023\n"
+                 "Net Operating Revenues | 47,941 | 47,061 | 45,754\nGross Profit | 29,544 | 28,737 | 27,234\n"
+                 "Operating Income | 13,762 | 9,992 | 11,311\nConsolidated Net Income | 13,181 | 10,649 | 10,703\n"
+                 "Diluted Net Income Per Share | 3.04 | 2.46 | 2.47")
+    notes = [
+        "We exclude from net operating revenues the tax amounts imposed on revenue-producing transactions that "
+        "were collected from our customers. Such amounts are recorded in our consolidated balance sheet.",
+        "The impact of acquisitions and divestitures is the difference between the change in net operating "
+        "revenues and the change in what our net operating revenues would have been.",
+        "Basic net income per share and diluted net income per share are calculated using the weighted-average "
+        "number of shares. Earnings per share diluted excludes antidilutive stock options.",
+    ]
+    pages = [Page(i + 1, t) for i, t in enumerate(notes)] + [Page(len(notes) + 1, statement)]
+    r = Retriever(Document(doc_id="t", title="t", source="sec-10k", pages=pages).chunks)
+    income_style = [q for q in GROUPS["income"]["queries"] if "statements of income" in q]
+    assert income_style and r.search(income_style[0], 1)[0][0].page == len(pages)
+
+
 def test_embed_waits_out_per_minute_quota_when_asked(monkeypatch):
     # Regression (AAPL 10-K, 283 chunks): the free tier allows 100 embedded texts per minute; retrying
     # after 3 s and 6 s stayed inside the same minute, so retrieval silently fell back to BM25.
@@ -210,6 +249,34 @@ def test_embed_fails_fast_on_quota_for_live_use_and_on_daily_quota(monkeypatch):
     assert models.calls == 1 and llm.quota_waits == 0   # waiting can't fix a daily quota
 
 
+def test_generate_returns_to_preferred_model_after_transient_outage(monkeypatch):
+    # Regression (eval run on KO, AAPL, NVDA): one 503 on the first model made every later call start from the
+    # fallbacks, and the AAPL call failed with "All Gemini models are unavailable" when the last one was busy.
+    from types import SimpleNamespace
+
+    from google.genai import errors
+
+    from finlens import llm as llm_mod
+
+    monkeypatch.setattr(llm_mod.time, "sleep", lambda s: None)
+    llm = llm_mod.GeminiLLM(api_key="test-key", models=["best", "lite"], daily=None)
+    busy = errors.ServerError(503, {"error": {"code": 503, "message": "high demand", "status": "UNAVAILABLE"}})
+    script = {"best": [busy, busy, busy], "lite": []}
+    used = []
+
+    def generate_content(model, contents, config):
+        used.append(model)
+        if script[model]:
+            raise script[model].pop(0)
+        return SimpleNamespace(text="{}")
+
+    llm.client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+    llm._generate("q1", None)
+    assert llm.last_model == "lite"
+    llm._generate("q2", None)
+    assert llm.last_model == "best" and used[-1] == "best"
+
+
 def test_build_retriever_skips_embeddings_over_live_quota(report_pdf):
     doc = load_pdf(report_pdf, "Example")
     calls = []
@@ -227,6 +294,11 @@ def test_build_retriever_skips_embeddings_over_live_quota(report_pdf):
         raise _quota_error()
 
     assert Retriever(doc.chunks, embedder=quota).note == "embedding quota reached"
+
+    def daily(texts, task):
+        raise _quota_error("Embed content requests per day limit exceeded on Free Tier")
+
+    assert Retriever(doc.chunks, embedder=daily).note == "daily embedding quota reached"
 
 
 # --------------------------------------------------------------------------

@@ -103,7 +103,9 @@ class GeminiLLM:
         from google.genai import errors
 
         last: Exception | None = None
-        for idx in range(self._active, len(self.models)):
+        # Every call starts from the preferred model: a transient 503 on it shouldn't downgrade the
+        # rest of the session, or fail the call once the last fallback is busy too.
+        for idx in range(len(self.models)):
             model = self.models[idx]
             for attempt in range(3):
                 try:
