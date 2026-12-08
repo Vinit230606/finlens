@@ -117,7 +117,8 @@ def main() -> int:
     print(json.dumps(s, indent=2))
     RESULTS.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M")
-    (RESULTS / f"extraction_{stamp}.json").write_text(json.dumps({"summary": s, "rows": rows}, indent=1))
+    (RESULTS / f"extraction_{stamp}.json").write_text(json.dumps({"summary": s, "rows": rows}, indent=1),
+                                                      encoding="utf-8")
     md = ["# Extraction accuracy vs SEC XBRL", "", f"Run {stamp} · {len(tickers)} companies · tolerance ±0.5%", "",
           "| Metric | Value |", "|---|---|"]
     for k in ("figures_with_ground_truth", "coverage_pct", "extraction_accuracy_pct",
@@ -125,7 +126,7 @@ def main() -> int:
         md.append(f"| {k} | {s[k]} |")
     md += ["", "| Figure | n | Accuracy % |", "|---|---|---|"]
     md += [f"| {k} | {v['n']} | {v['accuracy_pct']} |" for k, v in s["per_metric"].items()]
-    (RESULTS / "extraction_latest.md").write_text("\n".join(md) + "\n")
+    (RESULTS / "extraction_latest.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"Saved eval/results/extraction_{stamp}.json and extraction_latest.md")
     return 0
 

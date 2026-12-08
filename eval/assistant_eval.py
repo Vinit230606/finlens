@@ -81,7 +81,7 @@ def main() -> int:
     }
     print(json.dumps(summary, indent=2))
     out = ROOT / "eval" / "results" / f"assistant_{args.mode}.json"
-    out.write_text(json.dumps({"summary": summary, "rows": rows}, indent=1, ensure_ascii=False))
+    out.write_text(json.dumps({"summary": summary, "rows": rows}, indent=1, ensure_ascii=False), encoding="utf-8")
     return 0
 
 

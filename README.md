@@ -142,9 +142,25 @@ because each Indian report has 1,000+ chunks and the free embedding quota is 1,0
 `docs/eval_india_baseline.md`, `docs/eval_india_after.md`.
 
 ### 2. US 10-Ks vs SEC XBRL (secondary)
-`python -m eval.run_eval` does the same for US 10-Ks against SEC `companyfacts`. A quick check on Coca-Cola and
-NVIDIA (18 figures) gave **94.4%**, but that was before the India-first changes to queries, hints and the
-total-equity definition, so it has to be re-run before it can be quoted. The full 10-company US run hasn't been done.
+`python -m eval.run_eval` does the same for the latest 10-Ks of 10 US companies (Apple, Microsoft, NVIDIA,
+Coca-Cola, P&G, J&J, Walmart, Nike, Intel, Cisco) against the XBRL data they filed with the SEC (`companyfacts`), ±0.5%.
+
+| Metric | Before | After |
+|---|---|---|
+| Figures with an answer key | 92 | 92 |
+| Extraction accuracy (±0.5%) | 94.6% | **100%** |
+| Precision of "verified" figures | 100% | **100%** |
+| Coverage (figure found) | 94.6% | **100%** |
+
+All 5 misses in the first run were figures *not found*, never wrong ones. Two page-selection bugs caused them:
+- **J&J:** contents-page lines such as "Consolidated statements of cash flows | 47" were taken for statement headings.
+- **Microsoft:** its cash flow statement starts at the bottom of a page, and retrieval ranked only the continuation page.
+
+Both are fixed with regression tests (`docs/eval_us_before.md`, `docs/eval_us_after.md`). Model
+`gemini-3.5-flash-lite`, keyword-only retrieval. Total equity is scored as equity including non-controlling
+interests (XBRL `StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest`, falling back to
+`StockholdersEquity`), the same definition as the Indian answer key. Figures a company doesn't tag in XBRL (e.g.
+`Liabilities` for Coca-Cola) are skipped, never guessed.
 
 ### 3. Number-checker stress test (offline, reproducible)
 `python -m eval.checker_stress_test --trials 3000` generates random statements, then sentences citing either true
@@ -163,12 +179,25 @@ figures (in varied formats) or corrupted ones.
 
 Errors smaller than the rounding of the stated number are allowed by design.
 
-### 4. Assistant eval
-`python -m eval.assistant_eval --mode cloud` / `--mode private`: 15 questions with known answers (tool choice,
-numeric accuracy, unbacked numbers, speed). _Not run yet._
+### 4. Finance assistant
+`python -m eval.assistant_eval --mode cloud` / `--mode private`: 15 questions with known answers (EMI, SIP, CAGR,
+IRR, NPV, FD, inflation, P/E, concepts).
+
+| Metric | ☁️ Cloud (`gemini-3.5-flash-lite`) | 🔒 Private (local) |
+|---|---|---|
+| Tool selection | 86.7% | not run yet |
+| Numeric answer accuracy | 100% | not run yet |
+| Answers with unbacked numbers (shown red) | 13.3% | not run yet |
+| Average seconds per answer | 24.3 | not run yet |
+
+The 2 answers with unbacked numbers were both caught by the checker:
+- **Inflation question:** the model gave the correct ₹89,542 without calling the calculator.
+- **Debt-to-income question:** the model added a "40%" rule of thumb that no tool supplied.
+
+Details are in `docs/eval_assistant_cloud.md`.
 
 ### 5. Tests
-`python -m pytest -q`: 78 offline tests (no key, no network, fictional data only; one Excel recalculation test
+`python -m pytest -q`: 80 offline tests (no key, no network, fictional data only; one Excel recalculation test
 runs only where LibreOffice is installed), including a full pipeline run on a
 fictional report with planted errors (an invented cash figure, a wrong-page citation, an invented percentage, a
 fake red flag), all of which must be caught; regression tests for every bug found on real reports; and headless
@@ -237,7 +266,7 @@ finlens/
   assistant.py            backend-agnostic tool-using agent
   edgar.py                SEC EDGAR 10-K + XBRL ground truth
 eval/                     India and US extraction evals, XBRL inspector, stress test, assistant eval
-tests/                    78 offline tests (fictional data only)
+tests/                    80 offline tests (fictional data only)
 docs/                     real-run log, eval tables and miss analysis
 .kiro/                    steering + specs for spec-driven development
 ```

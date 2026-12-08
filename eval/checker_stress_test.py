@@ -119,7 +119,7 @@ def main() -> int:
     print(json.dumps(result, indent=2))
     out = ROOT / "eval" / "results" / "checker_stress_test.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(result, indent=2))
+    out.write_text(json.dumps(result, indent=2), encoding="utf-8")
     return 0
 
 

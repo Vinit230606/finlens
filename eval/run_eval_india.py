@@ -105,14 +105,15 @@ def main() -> int:
     print(json.dumps(s, indent=2))
     RESULTS.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M")
-    (RESULTS / f"extraction_india_{stamp}.json").write_text(json.dumps({"summary": s, "rows": rows}, indent=1))
+    (RESULTS / f"extraction_india_{stamp}.json").write_text(json.dumps({"summary": s, "rows": rows}, indent=1),
+                                                            encoding="utf-8")
     md = ["# Extraction accuracy vs XBRL results filings (India)", "", f"Run {stamp} · {len(cases)} companies · ±0.5%",
           "", "| Metric | Value |", "|---|---|"]
     md += [f"| {k} | {s[k]} |" for k in ("figures_with_ground_truth", "coverage_pct", "extraction_accuracy_pct",
                                           "verified_precision_pct", "verifier_catch_rate_pct")]
     md += ["", "| Figure | n | Accuracy % |", "|---|---|---|"]
     md += [f"| {k} | {v['n']} | {v['accuracy_pct']} |" for k, v in s["per_metric"].items()]
-    (RESULTS / "extraction_india_latest.md").write_text("\n".join(md) + "\n")
+    (RESULTS / "extraction_india_latest.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     return 0
 
 
