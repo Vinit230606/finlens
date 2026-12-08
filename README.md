@@ -61,7 +61,8 @@ A chat copilot for finance concepts, loans, SIPs, retirement, valuation and the 
 | Best for | Public reports, the hosted demo | Confidential reports |
 
 Private mode needs FinLens running locally with Ollama (see *Run locally*). Its "no cloud fallback" rule is covered
-by a UI test; a live run with Ollama hasn't been done yet.
+by a UI test and was checked with a real local model (`qwen2.5:3b`). The accuracy cost of a small local model is
+measured below.
 
 ## 🧠 How it works: the LLM reads, code verifies
 
@@ -183,18 +184,25 @@ Errors smaller than the rounding of the stated number are allowed by design.
 `python -m eval.assistant_eval --mode cloud` / `--mode private`: 15 questions with known answers (EMI, SIP, CAGR,
 IRR, NPV, FD, inflation, P/E, concepts).
 
-| Metric | ☁️ Cloud (`gemini-3.5-flash-lite`) | 🔒 Private (local) |
+| Metric | ☁️ Cloud (`gemini-3.5-flash-lite`) | 🔒 Private (`qwen2.5:3b`, 4 GB laptop GPU) |
 |---|---|---|
-| Tool selection | 86.7% | not run yet |
-| Numeric answer accuracy | 100% | not run yet |
-| Answers with unbacked numbers (shown red) | 13.3% | not run yet |
-| Average seconds per answer | 24.3 | not run yet |
+| Tool selection | 86.7% | 100% |
+| Numeric answer accuracy | 100% | 61.5% |
+| Answers with unbacked numbers (shown red) | 13.3% | 6.7% |
+| Average seconds per answer | 24.3 | 12.7 |
 
 The 2 answers with unbacked numbers were both caught by the checker:
 - **Inflation question:** the model gave the correct ₹89,542 without calling the calculator.
 - **Debt-to-income question:** the model added a "40%" rule of thumb that no tool supplied.
 
 Details are in `docs/eval_assistant_cloud.md`.
+
+The small local model always picks the right calculator, but 5 of its 13 numeric answers are wrong. Two of them
+passed wrong inputs to the calculator (₹1 lakh for "₹10 lakh"), so the numbers are tool results and show green,
+and the mistake is only visible in the tool-call trace. Two gave no answer. On TCS extraction it scored 5 of 9, and 2 of its wrong figures were still
+marked verified, because they really are printed on the page, just in the wrong row or year. On a 4 GB GPU, private
+mode protects privacy but costs accuracy; use a 7B+ model with more VRAM, or cloud mode, for real analysis. Details:
+`docs/eval_private_mode.md`.
 
 ### 5. Tests
 `python -m pytest -q`: 80 offline tests (no key, no network, fictional data only; one Excel recalculation test
