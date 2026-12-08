@@ -1,0 +1,2260 @@
+{
+ "version": "1.0",
+ "doc_id": "24bd0cf779f9eabb",
+ "title": "Maruti Suzuki India Limited (MARUTI) Annual Report FY2025-26",
+ "source": "nse-annual-report",
+ "meta": {
+  "page_count": 270,
+  "symbol": "MARUTI",
+  "url": "https://nsearchives.nseindia.in/annual_reports/AR_30271_MARUTI_2025_2026_A_19335803_08082026213212.pdf",
+  "from_year": 2025,
+  "to_year": 2026,
+  "exchange": "NSE"
+ },
+ "currency": "INR",
+ "company_type": "non-financial",
+ "statements": [
+  {
+   "group": "income",
+   "found": true,
+   "basis": "consolidated",
+   "unit": "millions",
+   "currency": "INR",
+   "current_period": "Year ended March 31, 2026",
+   "prior_period": "Year ended March 31, 2025",
+   "pages_used": [
+    235,
+    236
+   ]
+  },
+  {
+   "group": "balance",
+   "found": true,
+   "basis": "consolidated",
+   "unit": "millions",
+   "currency": "INR",
+   "current_period": "As at March 31, 2026",
+   "prior_period": "As at March 31, 2025",
+   "pages_used": [
+    235,
+    236
+   ]
+  },
+  {
+   "group": "cashflow",
+   "found": true,
+   "basis": "consolidated",
+   "unit": "millions",
+   "currency": "INR",
+   "current_period": "Year ended March 31, 2026",
+   "prior_period": "Year ended March 31, 2025",
+   "pages_used": [
+    236,
+    237,
+    238
+   ]
+  }
+ ],
+ "metrics": [
+  {
+   "key": "revenue",
+   "label": "Revenue",
+   "found": true,
+   "per_share": false,
+   "line_item": "Revenue from operations",
+   "current_raw": "1,833,160",
+   "prior_raw": "1,529,130",
+   "current": 1833160000000.0,
+   "prior": 1529130000000.0,
+   "page": 235,
+   "quote": "Revenue from operations 21 475 1,833,160 1,529,130",
+   "status": "verified",
+   "prior_status": "verified",
+   "quote_ok": true,
+   "trusted": true
+  },
+  {
+   "key": "operating_income",
+   "label": "Operating income",
+   "found": false,
+   "per_share": false,
+   "line_item": null,
+   "current_raw": null,
+   "prior_raw": null,
+   "current": null,
+   "prior": null,
+   "page": null,
+   "quote": null,
+   "status": "missing",
+   "prior_status": "missing",
+   "quote_ok": false,
+   "trusted": false
+  },
+  {
+   "key": "net_income",
+   "label": "Net income",
+   "found": true,
+   "per_share": false,
+   "line_item": "Owners of the company",
+   "current_raw": "146,795",
+   "prior_raw": "145,002",
+   "current": 146795000000.0,
+   "prior": 145002000000.0,
+   "page": 235,
+   "quote": "Owners of the company 146,795 145,002",
+   "status": "verified",
+   "prior_status": "verified",
+   "quote_ok": true,
+   "trusted": true
+  },
+  {
+   "key": "eps_diluted",
+   "label": "Diluted EPS",
+   "found": true,
+   "per_share": true,
+   "line_item": "Basic and Diluted earnings per share (I)",
+   "current_raw": "466.90",
+   "prior_raw": "461.20",
+   "current": 466.9,
+   "prior": 461.2,
+   "page": 235,
+   "quote": "Basic and Diluted earnings per share (I) 466.90 461.20",
+   "status": "verified",
+   "prior_status": "verified",
+   "quote_ok": true,
+   "trusted": true
+  },
+  {
+   "key": "total_assets",
+   "label": "Total assets",
+   "found": true,
+   "per_share": false,
+   "line_item": "Total assets",
+   "current_raw": "1,488,810",
+   "prior_raw": "1,310,163",
+   "current": 1488810000000.0,
+   "prior": 1310163000000.0,
+   "page": 235,
+   "quote": "Total assets 1,488,810 1,310,163",
+   "status": "verified",
+   "prior_status": "verified",
+   "quote_ok": true,
+   "trusted": true
+  },
+  {
+   "key": "total_liabilities",
+   "label": "Total liabilities",
+   "found": true,
+   "per_share": false,
+   "line_item": "Total liabilities",
+   "current_raw": "417,247",
+   "prior_raw": "347,764",
+   "current": 417247000000.0,
+   "prior": 347764000000.0,
+   "page": 235,
+   "quote": "Total liabilities 417,247 347,764",
+   "status": "verified",
+   "prior_status": "verified",
+   "quote_ok": true,
+   "trusted": true
+  },
+  {
+   "key": "total_equity",
+   "label": "Total equity",
+   "found": true,
+   "per_share": false,
+   "line_item": "Total equity",
+   "current_raw": "1,071,563",
+   "prior_raw": "962,399",
+   "current": 1071563000000.0,
+   "prior": 962399000000.0,
+   "page": 235,
+   "quote": "Total equity 1,071,563 962,399",
+   "status": "verified",
+   "prior_status": "verified",
+   "quote_ok": true,
+   "trusted": true
+  },
+  {
+   "key": "cash",
+   "label": "Cash & equivalents",
+   "found": true,
+   "per_share": false,
+   "line_item": "Cash and cash equivalents",
+   "current_raw": "669",
+   "prior_raw": "1,845",
+   "current": 669000000.0,
+   "prior": 1845000000.0,
+   "page": 235,
+   "quote": "Cash and cash equivalents 11.1 466 669 1,845",
+   "status": "verified",
+   "prior_status": "verified",
+   "quote_ok": true,
+   "trusted": true
+  },
+  {
+   "key": "operating_cash_flow",
+   "label": "Operating cash flow",
+   "found": true,
+   "per_share": false,
+   "line_item": "Net cash generated from operating activities",
+   "current_raw": "190,999",
+   "prior_raw": "161,800",
+   "current": 190999000000.0,
+   "prior": 161800000000.0,
+   "page": 236,
+   "quote": "Net cash generated from operating activities 190,999 161,800",
+   "status": "verified",
+   "prior_status": "verified",
+   "quote_ok": true,
+   "trusted": true
+  },
+  {
+   "key": "capex",
+   "label": "Capital expenditure",
+   "found": true,
+   "per_share": false,
+   "line_item": "Payments for purchase of property, plant and equipment and capital work in progress",
+   "current_raw": "(101,227)",
+   "prior_raw": "(102,307)",
+   "current": 101227000000.0,
+   "prior": 102307000000.0,
+   "page": 236,
+   "quote": "Payments for purchase of property, plant and equipment and capital work in progress (101,227) (102,307)",
+   "status": "verified",
+   "prior_status": "verified",
+   "quote_ok": true,
+   "trusted": true
+  }
+ ],
+ "ratios": [
+  {
+   "key": "revenue_growth",
+   "label": "Revenue growth (YoY)",
+   "value": 0.19882547592421834,
+   "unit": "%",
+   "formula": "(Revenue \u2212 prior Revenue) / |prior Revenue|",
+   "inputs": [
+    "revenue (current)",
+    "revenue (prior)"
+   ],
+   "status": "computed",
+   "note": ""
+  },
+  {
+   "key": "net_income_growth",
+   "label": "Net income growth (YoY)",
+   "value": 0.012365346684873312,
+   "unit": "%",
+   "formula": "(Net income \u2212 prior) / |prior|",
+   "inputs": [
+    "net_income (current)",
+    "net_income (prior)"
+   ],
+   "status": "computed",
+   "note": ""
+  },
+  {
+   "key": "operating_margin",
+   "label": "Operating margin",
+   "value": null,
+   "unit": "%",
+   "formula": "Operating income / Revenue",
+   "inputs": [
+    "operating_income",
+    "revenue"
+   ],
+   "status": "skipped",
+   "note": "operating_income not found"
+  },
+  {
+   "key": "net_margin",
+   "label": "Net margin",
+   "value": 0.08007757097034629,
+   "unit": "%",
+   "formula": "Net income / Revenue",
+   "inputs": [
+    "net_income",
+    "revenue"
+   ],
+   "status": "computed",
+   "note": ""
+  },
+  {
+   "key": "roe",
+   "label": "Return on equity",
+   "value": 0.13699147880245957,
+   "unit": "%",
+   "formula": "Net income / Total equity",
+   "inputs": [
+    "net_income",
+    "total_equity"
+   ],
+   "status": "computed",
+   "note": ""
+  },
+  {
+   "key": "roa",
+   "label": "Return on assets",
+   "value": 0.09859888098548505,
+   "unit": "%",
+   "formula": "Net income / Total assets",
+   "inputs": [
+    "net_income",
+    "total_assets"
+   ],
+   "status": "computed",
+   "note": ""
+  },
+  {
+   "key": "liabilities_to_equity",
+   "label": "Liabilities to equity",
+   "value": 0.3893816789120192,
+   "unit": "x",
+   "formula": "Total liabilities / Total equity",
+   "inputs": [
+    "total_liabilities",
+    "total_equity"
+   ],
+   "status": "computed",
+   "note": ""
+  },
+  {
+   "key": "equity_ratio",
+   "label": "Equity ratio",
+   "value": 0.7197446282601541,
+   "unit": "%",
+   "formula": "Total equity / Total assets",
+   "inputs": [
+    "total_equity",
+    "total_assets"
+   ],
+   "status": "computed",
+   "note": ""
+  },
+  {
+   "key": "cash_conversion",
+   "label": "Cash conversion",
+   "value": 1.3011274225961376,
+   "unit": "x",
+   "formula": "Operating cash flow / Net income",
+   "inputs": [
+    "operating_cash_flow",
+    "net_income"
+   ],
+   "status": "computed",
+   "note": ""
+  },
+  {
+   "key": "free_cash_flow",
+   "label": "Free cash flow",
+   "value": 89772000000.0,
+   "unit": "amount",
+   "formula": "Operating cash flow \u2212 Capex",
+   "inputs": [
+    "operating_cash_flow",
+    "capex"
+   ],
+   "status": "computed",
+   "note": ""
+  }
+ ],
+ "identity": {
+  "status": "pass",
+  "message": "Assets = Liabilities + Equity (within 2%).",
+  "difference_pct": 0.0
+ },
+ "summary": {
+  "headline": {
+   "text": "Maruti Suzuki India Limited reports strong top-line revenue growth alongside solid operating cash flows for the financial year 2025-26.",
+   "pages": [],
+   "checks": []
+  },
+  "highlights": [
+   {
+    "text": "Revenue from operations reached \u20b9183,316.0 Cr, compared to the prior year's \u20b9152,913.0 Cr.",
+    "pages": [
+     235
+    ],
+    "checks": [
+     {
+      "raw": "\u20b9183,316.0 Cr",
+      "start": 32,
+      "end": 45,
+      "verified": true,
+      "source": "source text"
+     },
+     {
+      "raw": "\u20b9152,913.0 Cr",
+      "start": 76,
+      "end": 89,
+      "verified": true,
+      "source": "source text"
+     }
+    ]
+   },
+   {
+    "text": "Operating cash flow increased to \u20b919,099.9 Cr, up from \u20b916,180.0 Cr in the previous year.",
+    "pages": [
+     236
+    ],
+    "checks": [
+     {
+      "raw": "\u20b919,099.9 Cr",
+      "start": 33,
+      "end": 45,
+      "verified": true,
+      "source": "source text"
+     },
+     {
+      "raw": "\u20b916,180.0 Cr",
+      "start": 55,
+      "end": 67,
+      "verified": true,
+      "source": "source text"
+     }
+    ]
+   },
+   {
+    "text": "Total equity expanded to \u20b9107,156.3 Cr compared to \u20b996,239.9 Cr in the prior year.",
+    "pages": [
+     235
+    ],
+    "checks": [
+     {
+      "raw": "\u20b9107,156.3 Cr",
+      "start": 25,
+      "end": 38,
+      "verified": true,
+      "source": "source text"
+     },
+     {
+      "raw": "\u20b996,239.9 Cr",
+      "start": 51,
+      "end": 63,
+      "verified": true,
+      "source": "source text"
+     }
+    ]
+   },
+   {
+    "text": "The share of green vehicles in overall passenger vehicle sales increased to nearly 52% compared to about 48% in the previous year.",
+    "pages": [
+     146
+    ],
+    "checks": [
+     {
+      "raw": "52%",
+      "start": 83,
+      "end": 86,
+      "verified": true,
+      "source": "source text"
+     },
+     {
+      "raw": "48%",
+      "start": 105,
+      "end": 108,
+      "verified": true,
+      "source": "source text"
+     }
+    ]
+   }
+  ],
+  "concerns": [
+   {
+    "text": "Cash and equivalents decreased to \u20b966.9 Cr from \u20b9184.5 Cr in the prior year.",
+    "pages": [
+     235
+    ],
+    "checks": [
+     {
+      "raw": "\u20b966.9 Cr",
+      "start": 34,
+      "end": 42,
+      "verified": true,
+      "source": "source text"
+     },
+     {
+      "raw": "\u20b9184.5 Cr",
+      "start": 48,
+      "end": 57,
+      "verified": true,
+      "source": "source text"
+     }
+    ]
+   },
+   {
+    "text": "Total liabilities increased to \u20b941,724.7 Cr from \u20b934,776.4 Cr in the previous year.",
+    "pages": [
+     235
+    ],
+    "checks": [
+     {
+      "raw": "\u20b941,724.7 Cr",
+      "start": 31,
+      "end": 43,
+      "verified": true,
+      "source": "source text"
+     },
+     {
+      "raw": "\u20b934,776.4 Cr",
+      "start": 49,
+      "end": 61,
+      "verified": true,
+      "source": "source text"
+     }
+    ]
+   }
+  ]
+ },
+ "flags": {
+  "flags": [],
+  "removed": [],
+  "categories_checked": [
+   "going_concern",
+   "audit",
+   "internal_controls",
+   "litigation",
+   "debt",
+   "related_party",
+   "impairment",
+   "concentration",
+   "pledge_governance"
+  ]
+ },
+ "verification": {
+  "figures_found": 9,
+  "figures_total": 10,
+  "figures_verified": 9,
+  "figures_relocated": 0,
+  "figures_unverified": 0,
+  "quotes_ok": 9,
+  "narrative_numbers_checked": 12,
+  "narrative_numbers_verified": 12,
+  "flags_kept": 0,
+  "flags_removed": 0,
+  "ratios_computed": 9,
+  "ratios_skipped": 1,
+  "identity": "pass"
+ },
+ "run": {
+  "retrieval_mode": "bm25",
+  "retrieval_note": "",
+  "embed_backend": "cloud",
+  "llm_calls": 5,
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 33.2
+ },
+ "full_statements": [
+  {
+   "group": "income",
+   "title": "Income Statement",
+   "found": true,
+   "unit": "millions",
+   "multiplier": 1000000.0,
+   "currency": "INR",
+   "current_period": "Year ended March 31, 2026",
+   "prior_period": "Year ended March 31, 2025",
+   "pages": [
+    235,
+    236
+   ],
+   "lines": [
+    {
+     "label": "Revenue from operations",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "1,833,160",
+     "prior_raw": "1,529,130",
+     "current": 1833160.0,
+     "current_status": "verified",
+     "prior": 1529130.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Other income",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "43,572",
+     "prior_raw": "50,222",
+     "current": 43572.0,
+     "current_status": "verified",
+     "prior": 50222.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total Income (I+II)",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "1,876,732",
+     "prior_raw": "1,579,352",
+     "current": 1876732.0,
+     "current_status": "verified",
+     "prior": 1579352.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Expenses",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Cost of materials consumed",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "1,116,635",
+     "prior_raw": "873,183",
+     "current": 1116635.0,
+     "current_status": "verified",
+     "prior": 873183.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Purchases of stock-in-trade",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "231,845",
+     "prior_raw": "214,000",
+     "current": 231845.0,
+     "current_status": "verified",
+     "prior": 214000.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Changes in inventories of finished goods, work-in-progress and stock-in-trade",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "(22,725)",
+     "prior_raw": "(12,275)",
+     "current": -22725.0,
+     "current_status": "verified",
+     "prior": -12275.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Employee benefits expense",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "90,497",
+     "prior_raw": "70,260",
+     "current": 90497.0,
+     "current_status": "verified",
+     "prior": 70260.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Finance costs",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "2,387",
+     "prior_raw": "1,942",
+     "current": 2387.0,
+     "current_status": "verified",
+     "prior": 1942.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Depreciation and amortisation expense",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "67,417",
+     "prior_raw": "56,082",
+     "current": 67417.0,
+     "current_status": "verified",
+     "prior": 56082.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Other expenses",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "205,233",
+     "prior_raw": "186,148",
+     "current": 205233.0,
+     "current_status": "verified",
+     "prior": 186148.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Vehicles / dies for own use",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "(2,887)",
+     "prior_raw": "(3,749)",
+     "current": -2887.0,
+     "current_status": "verified",
+     "prior": -3749.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total expenses (IV)",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "1,688,402",
+     "prior_raw": "1,385,591",
+     "current": 1688402.0,
+     "current_status": "verified",
+     "prior": 1385591.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Share of profit of associates",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "2,591",
+     "prior_raw": "2,152",
+     "current": 2591.0,
+     "current_status": "verified",
+     "prior": 2152.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Share of profit of joint ventures",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "264",
+     "prior_raw": "287",
+     "current": 264.0,
+     "current_status": "verified",
+     "prior": 287.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Profit before tax (III - IV + V + VI)",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "191,185",
+     "prior_raw": "196,200",
+     "current": 191185.0,
+     "current_status": "verified",
+     "prior": 196200.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Income tax expense",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Current tax",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "43,198",
+     "prior_raw": "38,829",
+     "current": 43198.0,
+     "current_status": "verified",
+     "prior": 38829.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Deferred tax",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "1,192",
+     "prior_raw": "12,369",
+     "current": 1192.0,
+     "current_status": "verified",
+     "prior": 12369.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total tax expense",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "44,390",
+     "prior_raw": "51,198",
+     "current": 44390.0,
+     "current_status": "verified",
+     "prior": 51198.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Profit for the year (VII - VIII)",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "146,795",
+     "prior_raw": "145,002",
+     "current": 146795.0,
+     "current_status": "verified",
+     "prior": 145002.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Other comprehensive income",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "(i) Items that will not be reclassified to profit or loss",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "(a) Re-measurements of the defined benefit plans",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "503",
+     "prior_raw": "(868)",
+     "current": 503.0,
+     "current_status": "verified",
+     "prior": -868.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "(b) Fair value changes on Equity Instruments through other comprehensive income",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "5,177",
+     "prior_raw": "1,363",
+     "current": 5177.0,
+     "current_status": "verified",
+     "prior": 1363.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "(c) Share of other comprehensive income in associates and joint ventures",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "1",
+     "prior_raw": "(10)",
+     "current": 1.0,
+     "current_status": "verified",
+     "prior": -10.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "(ii) Income tax relating to items that will not be reclassified to profit or loss",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "(868)",
+     "prior_raw": "(148)",
+     "current": -868.0,
+     "current_status": "verified",
+     "prior": -148.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total other comprehensive income for the year (i + ii)",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "4,813",
+     "prior_raw": "337",
+     "current": 4813.0,
+     "current_status": "verified",
+     "prior": 337.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total comprehensive income for the year (IX + X)",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "151,608",
+     "prior_raw": "145,339",
+     "current": 151608.0,
+     "current_status": "verified",
+     "prior": 145339.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Earnings per equity share (of I 5 each)",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Basic and Diluted earnings per share (I)",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "466.90",
+     "prior_raw": "461.20",
+     "current": 466.9,
+     "current_status": "verified",
+     "prior": 461.2,
+     "prior_status": "verified"
+    }
+   ]
+  },
+  {
+   "group": "balance",
+   "title": "Balance Sheet",
+   "found": true,
+   "unit": "millions",
+   "multiplier": 1000000.0,
+   "currency": "INR",
+   "current_period": "March 31, 2026",
+   "prior_period": "March 31, 2025",
+   "pages": [
+    235,
+    236
+   ],
+   "lines": [
+    {
+     "label": "ASSETS",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Non-current assets",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Property, plant and equipment",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "334,197",
+     "prior_raw": "318,966",
+     "current": 334197.0,
+     "current_status": "verified",
+     "prior": 318966.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Right-of-use assets",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "5,998",
+     "prior_raw": "5,960",
+     "current": 5998.0,
+     "current_status": "verified",
+     "prior": 5960.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Capital work-in-progress",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "94,062",
+     "prior_raw": "75,272",
+     "current": 94062.0,
+     "current_status": "verified",
+     "prior": 75272.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Intangible assets",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "5,038",
+     "prior_raw": "4,901",
+     "current": 5038.0,
+     "current_status": "verified",
+     "prior": 4901.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Intangible assets under development",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "4,321",
+     "prior_raw": "4,018",
+     "current": 4321.0,
+     "current_status": "verified",
+     "prior": 4018.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Investments accounted for using the equity method",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "25,498",
+     "prior_raw": "22,998",
+     "current": 25498.0,
+     "current_status": "verified",
+     "prior": 22998.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Financial Assets",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Investments",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "588,643",
+     "prior_raw": "556,280",
+     "current": 588643.0,
+     "current_status": "verified",
+     "prior": 556280.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Loans",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "1",
+     "prior_raw": "1",
+     "current": 1.0,
+     "current_status": "verified",
+     "prior": 1.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Other financial assets",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "7,393",
+     "prior_raw": "3,003",
+     "current": 7393.0,
+     "current_status": "verified",
+     "prior": 3003.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Non-current tax assets (Net)",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "5,259",
+     "prior_raw": "4,969",
+     "current": 5259.0,
+     "current_status": "verified",
+     "prior": 4969.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Deferred tax assets (Net)",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "7",
+     "prior_raw": "6",
+     "current": 7.0,
+     "current_status": "verified",
+     "prior": 6.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Other non-current assets",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "28,819",
+     "prior_raw": "28,102",
+     "current": 28819.0,
+     "current_status": "verified",
+     "prior": 28102.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total non-current assets",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "1,099,236",
+     "prior_raw": "1,024,476",
+     "current": 1099236.0,
+     "current_status": "verified",
+     "prior": 1024476.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Current assets",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Inventories",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "113,206",
+     "prior_raw": "69,132",
+     "current": 113206.0,
+     "current_status": "verified",
+     "prior": 69132.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Financial assets",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Investments",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "154,244",
+     "prior_raw": "83,376",
+     "current": 154244.0,
+     "current_status": "verified",
+     "prior": 83376.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Trade receivables",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "53,420",
+     "prior_raw": "65,397",
+     "current": 53420.0,
+     "current_status": "verified",
+     "prior": 65397.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Cash and cash equivalents",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "669",
+     "prior_raw": "1,845",
+     "current": 669.0,
+     "current_status": "verified",
+     "prior": 1845.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Bank balances other than (11.1) above",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "15,131",
+     "prior_raw": "3,684",
+     "current": 15131.0,
+     "current_status": "verified",
+     "prior": 3684.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Loans",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "441",
+     "prior_raw": "432",
+     "current": 441.0,
+     "current_status": "verified",
+     "prior": 432.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Other financial assets",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "3,414",
+     "prior_raw": "28,752",
+     "current": 3414.0,
+     "current_status": "verified",
+     "prior": 28752.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Other current assets",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "48,843",
+     "prior_raw": "32,866",
+     "current": 48843.0,
+     "current_status": "verified",
+     "prior": 32866.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Assets classified as held for sale",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "206",
+     "prior_raw": "203",
+     "current": 206.0,
+     "current_status": "verified",
+     "prior": 203.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total current assets",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "389,574",
+     "prior_raw": "285,687",
+     "current": 389574.0,
+     "current_status": "verified",
+     "prior": 285687.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total assets",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "1,488,810",
+     "prior_raw": "1,310,163",
+     "current": 1488810.0,
+     "current_status": "verified",
+     "prior": 1310163.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "EQUITY AND LIABILITIES",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Equity",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Equity share capital",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "1,572",
+     "prior_raw": "1,572",
+     "current": 1572.0,
+     "current_status": "verified",
+     "prior": 1572.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Other equity",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "1,069,991",
+     "prior_raw": "960,827",
+     "current": 1069991.0,
+     "current_status": "verified",
+     "prior": 960827.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total equity",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "1,071,563",
+     "prior_raw": "962,399",
+     "current": 1071563.0,
+     "current_status": "verified",
+     "prior": 962399.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Liabilities",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Non-current liabilities",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Financial liabilities",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Lease liabilities",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "628",
+     "prior_raw": "586",
+     "current": 628.0,
+     "current_status": "verified",
+     "prior": 586.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Other financial liabilities",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "5",
+     "prior_raw": "5",
+     "current": 5.0,
+     "current_status": "verified",
+     "prior": 5.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Provisions",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "1,060",
+     "prior_raw": "1,260",
+     "current": 1060.0,
+     "current_status": "verified",
+     "prior": 1260.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Deferred tax liabilities (Net)",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "18,005",
+     "prior_raw": "15,944",
+     "current": 18005.0,
+     "current_status": "verified",
+     "prior": 15944.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Other non-current liabilities",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "32,747",
+     "prior_raw": "33,819",
+     "current": 32747.0,
+     "current_status": "verified",
+     "prior": 33819.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total non-current liabilities",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "52,445",
+     "prior_raw": "51,614",
+     "current": 52445.0,
+     "current_status": "verified",
+     "prior": 51614.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Current liabilities",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Financial liabilities",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Lease liabilities",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "397",
+     "prior_raw": "284",
+     "current": 397.0,
+     "current_status": "verified",
+     "prior": 284.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Trade payables",
+     "kind": "header",
+     "page": 235,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Total outstanding dues of micro and small enterprises",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "2,612",
+     "prior_raw": "2,056",
+     "current": 2612.0,
+     "current_status": "verified",
+     "prior": 2056.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total outstanding dues of creditors other than micro and small enterprises",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "218,726",
+     "prior_raw": "167,165",
+     "current": 218726.0,
+     "current_status": "verified",
+     "prior": 167165.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Other financial liabilities",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "66,008",
+     "prior_raw": "65,304",
+     "current": 66008.0,
+     "current_status": "verified",
+     "prior": 65304.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Other current liabilities",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "42,465",
+     "prior_raw": "32,958",
+     "current": 42465.0,
+     "current_status": "verified",
+     "prior": 32958.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Provisions",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "20,692",
+     "prior_raw": "15,646",
+     "current": 20692.0,
+     "current_status": "verified",
+     "prior": 15646.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Current tax liabilities (Net)",
+     "kind": "item",
+     "page": 235,
+     "current_raw": "13,902",
+     "prior_raw": "12,737",
+     "current": 13902.0,
+     "current_status": "verified",
+     "prior": 12737.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total current liabilities",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "364,802",
+     "prior_raw": "296,150",
+     "current": 364802.0,
+     "current_status": "verified",
+     "prior": 296150.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total liabilities",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "417,247",
+     "prior_raw": "347,764",
+     "current": 417247.0,
+     "current_status": "verified",
+     "prior": 347764.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Total equity and liabilities",
+     "kind": "total",
+     "page": 235,
+     "current_raw": "1,488,810",
+     "prior_raw": "1,310,163",
+     "current": 1488810.0,
+     "current_status": "verified",
+     "prior": 1310163.0,
+     "prior_status": "verified"
+    }
+   ]
+  },
+  {
+   "group": "cashflow",
+   "title": "Cash Flow",
+   "found": true,
+   "unit": "millions",
+   "multiplier": 1000000.0,
+   "currency": "I",
+   "current_period": "Year ended March 31, 2026",
+   "prior_period": "Year ended March 31, 2025",
+   "pages": [
+    236,
+    237,
+    238
+   ],
+   "lines": [
+    {
+     "label": "Cash flow from operating activities:",
+     "kind": "header",
+     "page": 236,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Profit before tax",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "191,185",
+     "prior_raw": "196,200",
+     "current": 191185.0,
+     "current_status": "verified",
+     "prior": 196200.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Adjustments for:",
+     "kind": "header",
+     "page": 236,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Share of profit of associates",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(2,591)",
+     "prior_raw": "(2,152)",
+     "current": -2591.0,
+     "current_status": "verified",
+     "prior": -2152.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Share of profit of joint ventures",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(264)",
+     "prior_raw": "(287)",
+     "current": -264.0,
+     "current_status": "verified",
+     "prior": -287.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Share of dividend from joint ventures and associates",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "356",
+     "prior_raw": "432",
+     "current": 356.0,
+     "current_status": "verified",
+     "prior": 432.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Depreciation and amortisation expenses",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "67,417",
+     "prior_raw": "56,082",
+     "current": 67417.0,
+     "current_status": "verified",
+     "prior": 56082.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Finance costs",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "2,387",
+     "prior_raw": "1,942",
+     "current": 2387.0,
+     "current_status": "verified",
+     "prior": 1942.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Interest income",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(3,839)",
+     "prior_raw": "(4,329)",
+     "current": -3839.0,
+     "current_status": "verified",
+     "prior": -4329.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Dividend income",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(111)",
+     "prior_raw": "(92)",
+     "current": -111.0,
+     "current_status": "verified",
+     "prior": -92.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Net loss on sale / discarding of property, plant and equipment and capital work-in-progress",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "739",
+     "prior_raw": "673",
+     "current": 739.0,
+     "current_status": "verified",
+     "prior": 673.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Net gain on sale of investments in debt mutual funds",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(2,216)",
+     "prior_raw": "(1,297)",
+     "current": -2216.0,
+     "current_status": "verified",
+     "prior": -1297.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Fair valuation gain on investment in debt mutual funds",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(35,190)",
+     "prior_raw": "(43,992)",
+     "current": -35190.0,
+     "current_status": "verified",
+     "prior": -43992.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Unrealised foreign exchange (gain) / loss",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "149",
+     "prior_raw": "35",
+     "current": 149.0,
+     "current_status": "verified",
+     "prior": 35.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Operating profit before working capital changes",
+     "kind": "total",
+     "page": 236,
+     "current_raw": "218,022",
+     "prior_raw": "203,215",
+     "current": 218022.0,
+     "current_status": "verified",
+     "prior": 203215.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Adjustments for changes in working capital:",
+     "kind": "header",
+     "page": 236,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "- (Increase) / decrease in other financial assets (non-current)",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(4,352)",
+     "prior_raw": "(22)",
+     "current": -4352.0,
+     "current_status": "verified",
+     "prior": -22.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- (Increase) / decrease in other non-current assets",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "101",
+     "prior_raw": "(10)",
+     "current": 101.0,
+     "current_status": "verified",
+     "prior": -10.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- (Increase) / decrease in inventories",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(44,074)",
+     "prior_raw": "(15,951)",
+     "current": -44074.0,
+     "current_status": "verified",
+     "prior": -15951.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- (Increase) / decrease in trade receivables",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "12,360",
+     "prior_raw": "(19,692)",
+     "current": 12360.0,
+     "current_status": "verified",
+     "prior": -19692.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- (Increase) / decrease in advance in the nature of loans (current)",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(9)",
+     "prior_raw": "(105)",
+     "current": -9.0,
+     "current_status": "verified",
+     "prior": -105.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- (Increase) / decrease in other financial assets (current)",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "68",
+     "prior_raw": "1,001",
+     "current": 68.0,
+     "current_status": "verified",
+     "prior": 1001.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- (Increase) / decrease in other current assets",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(15,980)",
+     "prior_raw": "(12,022)",
+     "current": -15980.0,
+     "current_status": "verified",
+     "prior": -12022.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- Increase / (decrease) in other non-current financial liabilities",
+     "kind": "item",
+     "page": 236,
+     "current_raw": null,
+     "prior_raw": "5",
+     "current": null,
+     "current_status": "missing",
+     "prior": 5.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- Increase / (decrease) in non-current provisions",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "10",
+     "prior_raw": "(172)",
+     "current": 10.0,
+     "current_status": "verified",
+     "prior": -172.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- Increase / (decrease) in other non-current liabilities",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(1,072)",
+     "prior_raw": "2,202",
+     "current": -1072.0,
+     "current_status": "verified",
+     "prior": 2202.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- Increase / (decrease) in trade payables",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "51,939",
+     "prior_raw": "26,063",
+     "current": 51939.0,
+     "current_status": "verified",
+     "prior": 26063.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- Increase / (decrease) in other financial liabilities (current)",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "2,901",
+     "prior_raw": "14,358",
+     "current": 2901.0,
+     "current_status": "verified",
+     "prior": 14358.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- Increase / (decrease) in current provisions",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "6,260",
+     "prior_raw": "1,353",
+     "current": 6260.0,
+     "current_status": "verified",
+     "prior": 1353.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- Increase / (decrease) in other current liabilities",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "8,197",
+     "prior_raw": "(355)",
+     "current": 8197.0,
+     "current_status": "verified",
+     "prior": -355.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Cash generated from operations",
+     "kind": "total",
+     "page": 236,
+     "current_raw": "234,371",
+     "prior_raw": "199,868",
+     "current": 234371.0,
+     "current_status": "verified",
+     "prior": 199868.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "- Income taxes paid (Net of refund)",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(43,372)",
+     "prior_raw": "(38,068)",
+     "current": -43372.0,
+     "current_status": "verified",
+     "prior": -38068.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Net cash generated from operating activities",
+     "kind": "total",
+     "page": 236,
+     "current_raw": "190,999",
+     "prior_raw": "161,800",
+     "current": 190999.0,
+     "current_status": "verified",
+     "prior": 161800.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Cash flows from investing activities:",
+     "kind": "header",
+     "page": 236,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Payments for purchase of property, plant and equipment and capital work in progress",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(101,227)",
+     "prior_raw": "(102,307)",
+     "current": -101227.0,
+     "current_status": "verified",
+     "prior": -102307.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Payments for purchase of intangible assets and intangible assets under development",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "(2,749)",
+     "prior_raw": "(3,903)",
+     "current": -2749.0,
+     "current_status": "verified",
+     "prior": -3903.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Proceeds from sale of property, plant and equipment",
+     "kind": "item",
+     "page": 236,
+     "current_raw": "520",
+     "prior_raw": "417",
+     "current": 520.0,
+     "current_status": "verified",
+     "prior": 417.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Payments for purchase of investment in equity shares of associates",
+     "kind": "item",
+     "page": 236,
+     "current_raw": null,
+     "prior_raw": "(180)",
+     "current": null,
+     "current_status": "missing",
+     "prior": -180.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Proceeds from sale of debt mutual funds",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "1,019,686",
+     "prior_raw": "697,954",
+     "current": 1019686.0,
+     "current_status": "verified",
+     "prior": 697954.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Payments for purchase of debt mutual funds",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "(1,080,179)",
+     "prior_raw": "(738,801)",
+     "current": -1080179.0,
+     "current_status": "verified",
+     "prior": -738801.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Payments for purchase of unquoted investments",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "(20)",
+     "prior_raw": "(20)",
+     "current": -20.0,
+     "current_status": "verified",
+     "prior": -20.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Payments for purchase of quoted investments",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "(136)",
+     "prior_raw": null,
+     "current": -136.0,
+     "current_status": "verified",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Investment in fixed deposits with bank",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "(17,841)",
+     "prior_raw": "(11,154)",
+     "current": -17841.0,
+     "current_status": "verified",
+     "prior": -11154.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Proceeds from fixed deposits with bank",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "30,955",
+     "prior_raw": "8,464",
+     "current": 30955.0,
+     "current_status": "verified",
+     "prior": 8464.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Interest received",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "3,545",
+     "prior_raw": "4,439",
+     "current": 3545.0,
+     "current_status": "verified",
+     "prior": 4439.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Dividend received",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "111",
+     "prior_raw": "92",
+     "current": 111.0,
+     "current_status": "verified",
+     "prior": 92.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Net cash outflow from investing activities",
+     "kind": "total",
+     "page": 237,
+     "current_raw": "(147,335)",
+     "prior_raw": "(144,999)",
+     "current": -147335.0,
+     "current_status": "verified",
+     "prior": -144999.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Cash flows from financing activities:",
+     "kind": "header",
+     "page": 237,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Movement in short term borrowings (Net)",
+     "kind": "item",
+     "page": 237,
+     "current_raw": null,
+     "prior_raw": "(331)",
+     "current": null,
+     "current_status": "missing",
+     "prior": -331.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Payment of dividend on equity shares",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "(42,444)",
+     "prior_raw": "(39,300)",
+     "current": -42444.0,
+     "current_status": "verified",
+     "prior": -39300.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Repayment of lease liabilities",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "(359)",
+     "prior_raw": "(253)",
+     "current": -359.0,
+     "current_status": "verified",
+     "prior": -253.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Interest on lease liabilities",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "(82)",
+     "prior_raw": "(89)",
+     "current": -82.0,
+     "current_status": "verified",
+     "prior": -89.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Finance costs paid (other than interest on lease liabilities)",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "(1,955)",
+     "prior_raw": "(1,578)",
+     "current": -1955.0,
+     "current_status": "verified",
+     "prior": -1578.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Net cash outflow from financing activities",
+     "kind": "total",
+     "page": 237,
+     "current_raw": "(44,840)",
+     "prior_raw": "(41,551)",
+     "current": -44840.0,
+     "current_status": "verified",
+     "prior": -41551.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Net increase / (decrease) in cash and cash equivalents",
+     "kind": "total",
+     "page": 237,
+     "current_raw": "(1,176)",
+     "prior_raw": "(24,750)",
+     "current": -1176.0,
+     "current_status": "verified",
+     "prior": -24750.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Cash and cash equivalents at the beginning of the year",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "1,845",
+     "prior_raw": "26,595",
+     "current": 1845.0,
+     "current_status": "verified",
+     "prior": 26595.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Cash and cash equivalents at the end of the year",
+     "kind": "total",
+     "page": 237,
+     "current_raw": "669",
+     "prior_raw": "1,845",
+     "current": 669.0,
+     "current_status": "verified",
+     "prior": 1845.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Cash and cash equivalents comprises:",
+     "kind": "header",
+     "page": 237,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Cash and Cheques on hand",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "11",
+     "prior_raw": "2",
+     "current": 11.0,
+     "current_status": "verified",
+     "prior": 2.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Balance with banks",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "658",
+     "prior_raw": "825",
+     "current": 658.0,
+     "current_status": "verified",
+     "prior": 825.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Deposits (less than 3 months original maturity period)",
+     "kind": "item",
+     "page": 237,
+     "current_raw": null,
+     "prior_raw": "1,018",
+     "current": null,
+     "current_status": "missing",
+     "prior": 1018.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Non-cash investing and financing transaction",
+     "kind": "header",
+     "page": 237,
+     "current_raw": null,
+     "prior_raw": null,
+     "current": null,
+     "current_status": "missing",
+     "prior": null,
+     "prior_status": "missing"
+    },
+    {
+     "label": "Acquisition of right-of-use assets",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "515",
+     "prior_raw": "454",
+     "current": 515.0,
+     "current_status": "verified",
+     "prior": 454.0,
+     "prior_status": "verified"
+    },
+    {
+     "label": "Export promotion Capital Goods Grants",
+     "kind": "item",
+     "page": 237,
+     "current_raw": "1,310",
+     "prior_raw": "1,052",
+     "current": 1310.0,
+     "current_status": "verified",
+     "prior": 1052.0,
+     "prior_status": "verified"
+    }
+   ]
+  }
+ ]
+}

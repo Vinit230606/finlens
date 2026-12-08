@@ -1,0 +1,189 @@
+{
+ "summary": {
+  "figures_with_ground_truth": 9,
+  "extraction_accuracy_pct": 88.9,
+  "verified_precision_pct": 100.0,
+  "verifier_catch_rate_pct": null,
+  "coverage_pct": 88.9,
+  "per_metric": {
+   "revenue": {
+    "n": 1,
+    "accuracy_pct": 100.0
+   },
+   "net_income": {
+    "n": 1,
+    "accuracy_pct": 100.0
+   },
+   "eps_diluted": {
+    "n": 1,
+    "accuracy_pct": 100.0
+   },
+   "total_assets": {
+    "n": 1,
+    "accuracy_pct": 100.0
+   },
+   "total_liabilities": {
+    "n": 1,
+    "accuracy_pct": 0.0
+   },
+   "total_equity": {
+    "n": 1,
+    "accuracy_pct": 100.0
+   },
+   "cash": {
+    "n": 1,
+    "accuracy_pct": 100.0
+   },
+   "operating_cash_flow": {
+    "n": 1,
+    "accuracy_pct": 100.0
+   },
+   "capex": {
+    "n": 1,
+    "accuracy_pct": 100.0
+   }
+  }
+ },
+ "rows": [
+  {
+   "ticker": "ITC",
+   "metric": "revenue",
+   "truth": 899133300000.0,
+   "pred": 899133300000.0,
+   "raw": "89913.33",
+   "page": 255,
+   "status": "verified",
+   "trusted": true,
+   "retrieval": "bm25",
+   "model": "gemini-3.5-flash-lite",
+   "basis": "consolidated",
+   "correct": true
+  },
+  {
+   "ticker": "ITC",
+   "metric": "operating_income",
+   "truth": null,
+   "pred": null,
+   "raw": null,
+   "page": null,
+   "status": "missing",
+   "trusted": false,
+   "retrieval": "bm25",
+   "model": "gemini-3.5-flash-lite",
+   "basis": "consolidated",
+   "correct": null
+  },
+  {
+   "ticker": "ITC",
+   "metric": "net_income",
+   "truth": 206894700000.0,
+   "pred": 206894700000.0,
+   "raw": "20689.47",
+   "page": 255,
+   "status": "verified",
+   "trusted": true,
+   "retrieval": "bm25",
+   "model": "gemini-3.5-flash-lite",
+   "basis": "consolidated",
+   "correct": true
+  },
+  {
+   "ticker": "ITC",
+   "metric": "eps_diluted",
+   "truth": 16.51,
+   "pred": 16.51,
+   "raw": "16.51",
+   "page": 255,
+   "status": "verified",
+   "trusted": true,
+   "retrieval": "bm25",
+   "model": "gemini-3.5-flash-lite",
+   "basis": "consolidated",
+   "correct": true
+  },
+  {
+   "ticker": "ITC",
+   "metric": "total_assets",
+   "truth": 937923800000.0,
+   "pred": 937923800000.0,
+   "raw": "93792.38",
+   "page": 254,
+   "status": "verified",
+   "trusted": true,
+   "retrieval": "bm25",
+   "model": "gemini-3.5-flash-lite",
+   "basis": "consolidated",
+   "correct": true
+  },
+  {
+   "ticker": "ITC",
+   "metric": "total_liabilities",
+   "truth": 209193600000.0,
+   "pred": null,
+   "raw": null,
+   "page": null,
+   "status": "missing",
+   "trusted": false,
+   "retrieval": "bm25",
+   "model": "gemini-3.5-flash-lite",
+   "basis": "consolidated",
+   "correct": false
+  },
+  {
+   "ticker": "ITC",
+   "metric": "total_equity",
+   "truth": 728730200000.0,
+   "pred": 728730200000.0,
+   "raw": "72873.02",
+   "page": 254,
+   "status": "verified",
+   "trusted": true,
+   "retrieval": "bm25",
+   "model": "gemini-3.5-flash-lite",
+   "basis": "consolidated",
+   "correct": true
+  },
+  {
+   "ticker": "ITC",
+   "metric": "cash",
+   "truth": 6434600000.0,
+   "pred": 6434600000.0,
+   "raw": "643.46",
+   "page": 254,
+   "status": "verified",
+   "trusted": true,
+   "retrieval": "bm25",
+   "model": "gemini-3.5-flash-lite",
+   "basis": "consolidated",
+   "correct": true
+  },
+  {
+   "ticker": "ITC",
+   "metric": "operating_cash_flow",
+   "truth": 184643100000.0,
+   "pred": 184643100000.0,
+   "raw": "18464.31",
+   "page": 258,
+   "status": "verified",
+   "trusted": true,
+   "retrieval": "bm25",
+   "model": "gemini-3.5-flash-lite",
+   "basis": "consolidated",
+   "correct": true
+  },
+  {
+   "ticker": "ITC",
+   "metric": "capex",
+   "truth": 21828900000.0,
+   "pred": 21828900000.0,
+   "raw": "(2182.89)",
+   "page": 258,
+   "status": "verified",
+   "trusted": true,
+   "retrieval": "bm25",
+   "model": "gemini-3.5-flash-lite",
+   "basis": "consolidated",
+   "correct": true
+  }
+ ]
+}

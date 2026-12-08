@@ -208,3 +208,19 @@ requests per day limit exceeded ... limit: 20". Only `gemini-3.5-flash-lite` sti
   retried it with 3 s + 6 s waits first). Regression test `test_generate_skips_models_whose_daily_quota_is_gone`.
 - Consequence: one full analysis is 5 calls (8 with full statements), so the Flash models allow about 4 analyses
   a day. `MAX_CALLS_PER_DAY=500` in the app is far above what the free key can serve.
+
+## Run 6: Indian samples (finlens-india task 4.3), 8 Dec
+
+`python scripts/precompute.py --nse TCS:2026 --nse INFY:2026 --nse MARUTI:2026` with `gemini-3.5-flash-lite`
+first and embeddings off (each report has 1,000+ chunks, more than the free daily embedding quota), so samples
+use keyword-only retrieval, the same as the India eval. 8 calls each (5 analysis + 3 full statements).
+
+| Sample | Pages | Key figures verified | Not found | Summary numbers backed | Red flags (removed) | A = L + E | Statement values verified |
+|---|---|---|---|---|---|---|---|
+| Maruti Suzuki FY2025-26 | 270 | 9/9 | operating income | 12/12 | 0 (0) | pass | 247/247 |
+| Infosys FY2025-26 | 384 | 8/8 | operating income, total liabilities | 7/7 | 2 (0) | skipped | 256/264 |
+| TCS FY2025-26 | 361 | 8/8 | operating income, total liabilities | 12/13 | 1 (0) | skipped | 285/307 |
+
+All three: basis consolidated, company type non-financial. The balance-sheet check is skipped where total
+liabilities isn't printed. Each opens in the app with no API key (7 tabs, Excel download, no bank warning).
+`samples/` is 4.1 MB.
