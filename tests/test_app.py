@@ -36,3 +36,26 @@ def test_app_opens_sample_and_renders_tabs(monkeypatch, tmp_path, report_pdf, fa
     assert "num-bad" in md and "31%" in md          # the invented number is shown in red
     assert "Patent lawsuit" in md
     assert len(at.dataframe) >= 2
+    assert any("Excel model" in b.label for b in at.get("download_button"))
+
+
+def test_money_workspace_with_demo_statement(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "")
+    monkeypatch.setattr(config, "SAMPLES_DIR", tmp_path)
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.sidebar.radio[1].set_value("💳 My money").run()
+    assert not at.exception, at.exception
+    next(b for b in at.button if "demo statement" in b.label).click().run()
+    assert not at.exception, at.exception
+    labels = {m.label: m.value for m in at.metric}
+    assert labels["Income"] == "₹5.7 L" and "Savings rate" in labels
+    assert any("Recurring" in s.value for s in at.subheader)
+
+
+def test_assistant_workspace_without_ai(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "")
+    monkeypatch.setattr(config, "SAMPLES_DIR", tmp_path)
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at.sidebar.radio[1].set_value("💬 Finance assistant").run()
+    assert not at.exception, at.exception
+    assert any("needs an AI" in i.value for i in at.info)
