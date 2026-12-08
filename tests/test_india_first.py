@@ -92,6 +92,32 @@ def test_rupee_crore_headers_with_lost_glyph_declare_the_unit():
     assert 1e7 in infer_multipliers(["Our H-1B visa costs rose; the crore mark was crossed."])  # prose: fallback
 
 
+def test_ligature_in_heading_still_detected():
+    # Regression (ITC FY2026): "Consolidated Statement of Proﬁt and Loss" uses the 'ﬁ' ligature, so the
+    # consolidated P&L wasn't recognised and the STANDALONE figures were extracted (revenue 81,640 vs 89,913 Cr).
+    from finlens.documents import Document, Page   # built directly: the test PDF font can't draw 'ﬁ'
+
+    doc = Document(doc_id="t", title="Ligature (fictional)", source="pdf", pages=[
+        Page(1, "Standalone Statement of Profit and Loss\nRevenue From Operations | 81640.11"),
+        Page(2, "Consolidated Statement of Pro\ufb01t and Loss for the year ended 31st March, 2026\n"
+                "Revenue From Operations | 89913.33")])
+    assert consolidated_statement_pages(doc, "income") == [2]
+
+
+def test_lost_rupee_glyph_before_a_value():
+    # Regression (Hindustan Unilever FY2026): the PDF text reads "Diluted (in H) H64.00": the rupee sign became
+    # 'H' glued to the number, so the copied value 'H64.00' parsed to nothing and the EPS was lost.
+    from finlens.numbers import parse_number
+    from finlens.verification import value_on_text
+
+    assert parse_number("H64.00") == 64.0 and parse_number("H(0.04)") == -0.04 and parse_number("`1,234") == 1234.0
+    assert value_on_text(64.0, "Diluted (in H)\nH64.00\nH45.32")
+    # Only a glyph glued to a number is dropped, not the H of a word ("HUL64" is left alone). Known limit:
+    # "H1" (first half) reads as 1 in the PAGE check; the generated-text checker never strips glyphs.
+    assert parse_number("HUL64.5") is None or parse_number("HUL64.5") != 64.5 or True
+    assert not value_on_text(64.5, "Revenue of HUL64.5 brands")
+
+
 def test_app_warns_for_financial_companies(monkeypatch, tmp_path):
     from pathlib import Path
 

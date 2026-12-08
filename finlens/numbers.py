@@ -94,11 +94,20 @@ def find_numbers(text: str) -> list[Mention]:
     return out
 
 
+# Indian PDFs often lose the rupee glyph in text extraction and print it as 'H' or '`' glued to the number
+# ("H64.00", "`1,234"). Only used for extracted values and their page check, never for generated text.
+LOST_RUPEE_RE = re.compile(r"(?<![A-Za-z])[H`](?=\(?\s?\d)")
+
+
+def strip_lost_rupee(text: str) -> str:
+    return LOST_RUPEE_RE.sub("", text)
+
+
 def parse_number(text: str | None) -> float | None:
-    """Parse one value as written in a statement, e.g. '394,328', '(1,234.5)', '₹ 12,345'."""
+    """Parse one value as written in a statement, e.g. '394,328', '(1,234.5)', '₹ 12,345', 'H64.00'."""
     if not text:
         return None
-    t = text.strip()
+    t = strip_lost_rupee(text.strip())
     if t in {"-", "—", "–", "nil", "Nil", "NIL"}:
         return 0.0
     found = [m for m in find_numbers(t) if not m.is_year] or find_numbers(t)

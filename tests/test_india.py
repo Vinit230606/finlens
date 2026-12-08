@@ -91,6 +91,25 @@ def test_nse_blocking_gives_friendly_error(tmp_path):
     assert "symbol=TCS" in india.manual_link("tcs")
 
 
+def test_truncated_download_is_rejected_and_not_cached(tmp_path):
+    # Regression (Nestle India FY2026): the connection dropped after 1.7 of 19.7 MB; the partial file was cached
+    # and later loaded as a 0-page PDF, reported as "Scanned PDFs aren't supported".
+    from types import SimpleNamespace
+
+    class Session:
+        headers: dict = {}
+
+        def get(self, url, timeout=None, params=None):
+            return SimpleNamespace(status_code=200, content=b"%PDF-1.7 partial",
+                                   headers={"Content-Length": "19722134"})
+
+    c = india.NSEClient(cache_dir=tmp_path, session=Session())
+    c._warmed = True
+    with pytest.raises(india.NSEError, match="cut short"):
+        c.download("https://nsearchives.nseindia.in/annual_reports/x.pdf")
+    assert not list(tmp_path.glob("file_*"))
+
+
 def test_unknown_symbol(tmp_path):
     client = india.NSEClient(session=FakeSession([FakeResp(200, {"data": []})]))
     with pytest.raises(india.NSEError, match="No annual reports"):

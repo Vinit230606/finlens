@@ -15,7 +15,7 @@ import re
 from dataclasses import asdict, dataclass
 
 from .documents import Document
-from .numbers import Mention, close_to, find_numbers, tolerance
+from .numbers import Mention, close_to, find_numbers, strip_lost_rupee, tolerance
 
 # Multipliers tried when a source table is written "in millions" / "in crores" etc.
 SOURCE_MULTIPLIERS = (1.0, 1e3, 1e5, 1e6, 1e7, 1e9)
@@ -53,7 +53,7 @@ def value_on_text(value: float, text: str) -> bool:
     the magnitude (the sign is often shown with brackets or words instead).
     """
     target = abs(value)
-    for m in find_numbers(text):
+    for m in find_numbers(strip_lost_rupee(text)):
         if m.is_percent or m.is_year:
             continue
         if abs(abs(m.base) - target) < 1e-6:

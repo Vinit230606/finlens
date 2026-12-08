@@ -54,8 +54,12 @@ def load_truth(row: dict, client: NSEClient) -> dict[str, float]:
 def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--delay", type=float, default=4.0)
+    p.add_argument("--symbols", help="comma-separated subset of eval/india_cases.csv, e.g. ITC,HCLTECH")
     a = p.parse_args()
     cases = read_rows(ROOT / "eval" / "india_cases.csv")
+    if a.symbols:
+        wanted = {s.strip().upper() for s in a.symbols.split(",")}
+        cases = [c for c in cases if c["symbol"].strip().upper() in wanted]
     if not cases:
         print("Add companies to eval/india_cases.csv first.")
         return 1

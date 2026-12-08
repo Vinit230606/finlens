@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from .documents import Document
 
@@ -37,7 +38,8 @@ HEADING_RE = {g: re.compile(rf"^\s*(?:the\s+)?consolidated\s+(?:{t}){_TAIL}", re
 
 
 def _is_heading(line: str, group: str) -> bool:
-    return len(line) <= 140 and bool(HEADING_RE[group].match(line))
+    # NFKC turns typographic ligatures back into letters: ITC's PDF prints "Proﬁt" with the 'ﬁ' ligature.
+    return len(line) <= 140 and bool(HEADING_RE[group].match(unicodedata.normalize("NFKC", line)))
 
 
 def consolidated_statement_pages(doc: Document, group: str) -> list[int]:
