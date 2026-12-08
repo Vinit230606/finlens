@@ -405,3 +405,20 @@ def test_edgar_latest_10k_and_ground_truth():
     }}}
     gt = ground_truth(facts, acc, end)
     assert gt == {"revenue": 391035e6, "total_assets": 364980e6, "eps_diluted": 6.08}
+
+
+def test_edgar_total_equity_prefers_amount_including_noncontrolling_interests():
+    # Total equity is defined INCLUDING non-controlling interests (india-first steering; makes A = L + E hold).
+    # Regression (KO 10-K): FinLens read "Total Equity | 34,275" but the answer key used parent-only
+    # StockholdersEquity (32,169), so a correct reading of the page was scored wrong.
+    acc, end = "0000021344-26-000010", "2025-12-31"
+
+    def facts(**concepts):
+        return {"facts": {"us-gaap": {c: {"units": {"USD": [{"end": end, "val": v, "accn": acc, "form": "10-K"}]}}
+                                      for c, v in concepts.items()}}}
+
+    with_nci = facts(StockholdersEquity=32169e6,
+                     StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest=34275e6)
+    assert ground_truth(with_nci, acc, end)["total_equity"] == 34275e6
+    parent_only = facts(StockholdersEquity=112093e6)          # no NCI: only the parent's equity is tagged
+    assert ground_truth(parent_only, acc, end)["total_equity"] == 112093e6

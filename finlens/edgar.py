@@ -27,8 +27,10 @@ XBRL_CONCEPTS = {
     "eps_diluted": ["EarningsPerShareDiluted"],
     "total_assets": ["Assets"],
     "total_liabilities": ["Liabilities"],
-    "total_equity": ["StockholdersEquity",
-                     "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
+    # Total equity INCLUDING non-controlling interests, matching the extraction definition (and A = L + E);
+    # companies without NCI only tag StockholdersEquity.
+    "total_equity": ["StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+                     "StockholdersEquity"],
     "cash": ["CashAndCashEquivalentsAtCarryingValue"],
     "operating_cash_flow": ["NetCashProvidedByUsedInOperatingActivities"],
     "capex": ["PaymentsToAcquirePropertyPlantAndEquipment"],

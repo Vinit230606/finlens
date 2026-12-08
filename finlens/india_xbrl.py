@@ -26,7 +26,7 @@ CONCEPTS: dict[str, list[str]] = {
                     "DilutedEarningsLossPerShareFromContinuingOperations", "DilutedEarningsPerShare"],
     "total_assets": ["Assets"],
     "total_liabilities": ["Liabilities"],
-    "total_equity": ["EquityAttributableToOwnersOfParent", "Equity"],
+    "total_equity": ["Equity", "EquityAttributableToOwnersOfParent"],   # total equity incl. NCI first
     "cash": ["CashAndCashEquivalents"],
     "operating_cash_flow": ["NetCashFlowsFromUsedInOperatingActivities", "CashFlowsFromUsedInOperatingActivities",
                             "NetCashFlowFromUsedInOperatingActivities"],

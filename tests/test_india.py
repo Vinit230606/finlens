@@ -131,6 +131,25 @@ def test_classic_xbrl_instance():
     assert ground_truth(f) == {"revenue": 48126000000.0, "total_assets": 59402000000.0}
 
 
+def test_total_equity_prefers_equity_including_nci():
+    # India-first F2.2: total equity INCLUDING non-controlling interests ('Equity') comes before the parent-only
+    # concept, so the answer key matches the extraction definition. Fictional values.
+    xml = b"""<?xml version="1.0"?>
+<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:in-capmkt="http://example/in-capmkt">
+  <xbrli:context id="D2025"><xbrli:entity><xbrli:identifier scheme="x">X</xbrli:identifier></xbrli:entity>
+    <xbrli:period><xbrli:startDate>2024-04-01</xbrli:startDate><xbrli:endDate>2025-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+  <xbrli:context id="I2025"><xbrli:entity><xbrli:identifier scheme="x">X</xbrli:identifier></xbrli:entity>
+    <xbrli:period><xbrli:instant>2025-03-31</xbrli:instant></xbrli:period></xbrli:context>
+  <in-capmkt:RevenueFromOperations contextRef="D2025" unitRef="INR" decimals="-5">48126000000</in-capmkt:RevenueFromOperations>
+  <in-capmkt:EquityAttributableToOwnersOfParent contextRef="I2025" unitRef="INR" decimals="-5">25000000000</in-capmkt:EquityAttributableToOwnersOfParent>
+  <in-capmkt:Equity contextRef="I2025" unitRef="INR" decimals="-5">26158000000</in-capmkt:Equity>
+</xbrli:xbrl>"""
+    assert ground_truth(parse_filing(xml))["total_equity"] == 26158000000.0
+    parent_only = xml.replace(b"<in-capmkt:Equity contextRef", b"<in-capmkt:Ignored contextRef").replace(
+        b"</in-capmkt:Equity>", b"</in-capmkt:Ignored>")
+    assert ground_truth(parse_filing(parent_only))["total_equity"] == 25000000000.0
+
+
 def test_concept_map_covers_all_metrics():
     from finlens.extraction import METRICS
     assert set(CONCEPTS) == set(METRICS)
