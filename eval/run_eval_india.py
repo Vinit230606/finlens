@@ -23,7 +23,8 @@ sys.path.insert(0, str(ROOT))
 
 from eval.run_eval import correct, summarize  # noqa: E402
 from finlens.documents import load_pdf  # noqa: E402
-from finlens.extraction import extract_all  # noqa: E402
+from finlens import config  # noqa: E402
+from finlens.extraction import METRICS, extract_all  # noqa: E402
 from finlens.india import NSEClient, load_nse_annual_report  # noqa: E402
 from finlens.india_xbrl import ground_truth, parse_filing  # noqa: E402
 from finlens.llm import Budget, GeminiLLM  # noqa: E402
@@ -76,14 +77,22 @@ def main() -> int:
                 load_pdf(Path(src).read_bytes(), f"{sym} annual report")
             truth = load_truth(case, client)
             truth.update({m: v for (s, m), v in overrides.items() if s == sym})
-            _, metrics = extract_all(doc, build_retriever(doc, llm), llm)
+            # Same retrieval rule as a live upload in the app: Indian annual reports have 1,000+ chunks, far
+            # beyond the free embedding quota, so they use keyword-only search (EMBED_MAX_CHUNKS).
+            retriever = build_retriever(doc, llm, max_embed_chunks=config.EMBED_MAX_CHUNKS)
+            metas, metrics = extract_all(doc, retriever, llm)
+            basis = {mt.group: mt.basis for mt in metas}
             for m in metrics:
                 t = truth.get(m.key)
                 rows.append({"ticker": sym, "metric": m.key, "truth": t, "pred": m.current, "raw": m.current_raw,
                              "page": m.page, "status": m.status, "trusted": m.trusted,
+                             "retrieval": retriever.mode, "model": llm.last_model,
+                             "basis": basis.get(METRICS[m.key][1], ""),
                              "correct": correct(m.current, t) if t is not None else None})
             got = [r for r in rows if r["ticker"] == sym and r["truth"] is not None]
-            print(f"[{i}/{len(cases)}] {sym}: {sum(r['correct'] for r in got)}/{len(got)} correct")
+            print(f"[{i}/{len(cases)}] {sym}: {sum(r['correct'] for r in got)}/{len(got)} correct "
+                  f"(retrieval: {retriever.mode}, model: {llm.last_model}, basis: {sorted(set(basis.values()))})",
+                  flush=True)
         except Exception as e:
             print(f"[{i}/{len(cases)}] {sym}: ERROR {e}")
         time.sleep(a.delay)

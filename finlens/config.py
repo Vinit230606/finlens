@@ -26,7 +26,10 @@ def _secret(name: str, default: str = "") -> str:
 
 GEMINI_API_KEY = _secret("GEMINI_API_KEY")
 GEMINI_MODELS = [m.strip() for m in _secret(
-    "GEMINI_MODELS", "gemini-flash-latest,gemini-2.5-flash,gemini-flash-lite-latest").split(",") if m.strip()]
+    # Flash-Lite first: same answers in our tests, 1-3 s per call instead of ~30 s, and the free tier allows
+    # only 20 requests/day on the Flash models. Flash stays as a fallback.
+    "GEMINI_MODELS", "gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3.5-flash,gemini-3.1-flash-lite"
+).split(",") if m.strip()]
 EMBED_MODEL = _secret("EMBED_MODEL", "gemini-embedding-001")
 USE_EMBEDDINGS = _secret("USE_EMBEDDINGS", "true").lower() in {"1", "true", "yes"}
 # Gemini free tier: 100 embedded texts per minute and 1,000 per day. Live analyses of documents with more
