@@ -18,6 +18,7 @@ from finlens import config, edgar  # noqa: E402
 from finlens.documents import load_pdf  # noqa: E402
 from finlens.llm import Budget, GeminiLLM  # noqa: E402
 from finlens.pipeline import analyze, build_retriever, save_bundle  # noqa: E402
+from finlens.statements import transcribe_all  # noqa: E402
 
 
 def main() -> int:
@@ -26,6 +27,7 @@ def main() -> int:
     p.add_argument("--pdf", action="append", default=[], help="path to a PDF (repeatable)")
     p.add_argument("--title", action="append", default=[], help="title for each --pdf, same order")
     p.add_argument("--out", default=str(config.SAMPLES_DIR))
+    p.add_argument("--no-statements", action="store_true", help="skip full statements for the Excel model")
     args = p.parse_args()
 
     out = Path(args.out)
@@ -44,6 +46,8 @@ def main() -> int:
         print(f"  · Embedding {len(doc.chunks)} chunks (free tier: ~{config.EMBED_REQUESTS_PER_MIN}/min)")
         retriever = build_retriever(doc, llm)
         result = analyze(doc, llm, retriever=retriever, progress=lambda m: print("  ·", m))
+        if not args.no_statements:
+            result["full_statements"] = transcribe_all(doc, result, llm, progress=lambda m: print("  ·", m))
         save_bundle(out, doc, result, retriever)
         v = result["verification"]
         print(f"  ✓ saved · figures verified {v['figures_verified'] + v['figures_relocated']}/{v['figures_found']} · "
