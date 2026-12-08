@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FinLens: an AI analyst for Indian annual reports that checks every number</title>
-  <meta name="description" content="FinLens reads Indian annual reports, extracts the consolidated figures, writes a summary and red flags, and checks every number against the page it came from. 91.9% of figures match the companies' own filed results.">
+  <title>FinLens: read any Indian annual report in minutes</title>
+  <meta name="description" content="FinLens reads an Indian company's annual report for you: key figures, a plain-English summary, red flags with quotes, answers to your questions and an Excel model. Every number is checked against the report.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -13,7 +13,7 @@
   <a class="skip" href="#main">Skip to content</a>
 
   <div class="announce">
-    <a href="#evaluation">Measured on 11 Indian companies: 91.9% of figures match their filed results
+    <a href="#samples">See FinLens on the FY2025-26 annual reports of TCS, Infosys and Maruti Suzuki
       <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
   </div>
 
@@ -25,15 +25,15 @@
       </a>
       <nav aria-label="Sections">
         <ul class="nav-links">
-          <li><a href="#how">How it works</a></li>
-          <li><a href="#features">Features</a></li>
-          <li><a href="#evaluation">Evaluation</a></li>
+          <li><a href="#who">Who it's for</a></li>
+          <li><a href="#how">How to use it</a></li>
           <li><a href="#samples">Samples</a></li>
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="#faq">FAQ</a></li>
         </ul>
       </nav>
       <div class="nav-actions">
-        <a class="btn btn-ghost" href="#run">Run it</a>
-        <a class="btn btn-primary" href="https://github.com/Vinit230606/finlens">View on GitHub
+        <a class="btn btn-primary" href="#start" data-app-link>Analyse a report
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
       </div>
     </div>
@@ -44,35 +44,31 @@
       <div class="facet" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
       <div class="wrap">
         <div>
-          <h1 id="hero-title">Every number, checked.</h1>
-          <p class="hero-sub">FinLens reads an Indian company's annual report, extracts the consolidated figures and writes the analysis.
-            Then code checks every number it shows against the page it came from: green is printed there, red was not found.</p>
+          <h1 id="hero-title">Read any annual report in minutes.</h1>
+          <p class="hero-sub">Pick an Indian listed company or upload its annual report. FinLens gives you the key figures, a
+            plain-English summary, the red flags and answers to your questions, and shows you the page behind every number.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#samples">See a sample analysis
+            <a class="btn btn-primary" href="#start" data-app-link>Analyse a report
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
-            <a class="btn btn-ghost" href="#evaluation">How accurate it is
+            <a class="btn btn-ghost" href="#samples">See a sample
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
           </div>
         </div>
 
-        <div class="stack" aria-label="Example: checks on the TCS FY2025-26 analysis">
+        <div class="stack" aria-label="Example: part of FinLens's analysis of the TCS annual report FY2025-26">
           <article class="card verify-card">
             <div class="card-head">
               <h2 class="card-title">TCS annual report FY2025-26</h2>
-              <span class="card-meta">361 pages, consolidated</span>
+              <span class="card-meta">Summary</span>
             </div>
             <ul class="claims">
               <li>
-                <svg class="tick" viewBox="0 0 18 18" aria-label="backed by the report"><path d="M4 9.5l3.2 3.2L14 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Consolidated revenue reached <span class="num ok">₹267,021.0 Cr</span>, up <span class="num ok">4.6%</span> on last year. <span class="page">p. 168</span></span>
+                <svg class="tick" viewBox="0 0 18 18" aria-label="found in the report"><path d="M4 9.5l3.2 3.2L14 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Revenue reached <span class="num ok">₹267,021.0 Cr</span>, up <span class="num ok">4.6%</span> on last year. <span class="page">p. 168</span></span>
               </li>
               <li>
-                <svg class="tick" viewBox="0 0 18 18" aria-label="backed by the report"><path d="M4 9.5l3.2 3.2L14 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Net income stood at <span class="num ok">₹49,210.0 Cr</span>, a net margin of <span class="num ok">18.4%</span>. <span class="page">p. 168</span></span>
-              </li>
-              <li>
-                <svg class="tick" viewBox="0 0 18 18" aria-label="backed by the report"><path d="M4 9.5l3.2 3.2L14 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Operating cash flow was <span class="num ok">₹52,094.0 Cr</span>, a cash conversion of <span class="num ok">1.06x</span>. <span class="page">p. 173</span></span>
+                <svg class="tick" viewBox="0 0 18 18" aria-label="found in the report"><path d="M4 9.5l3.2 3.2L14 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Net profit was <span class="num ok">₹49,210.0 Cr</span>, a net margin of <span class="num ok">18.4%</span>. <span class="page">p. 168</span></span>
               </li>
               <li>
                 <svg class="tick cross" viewBox="0 0 18 18" aria-label="not found in the report"><path d="M5 5l8 8M13 5l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -80,175 +76,153 @@
               </li>
             </ul>
             <div class="card-foot">
-              <span><strong>8 of 8</strong> key figures found on their page</span>
-              <span><strong>12 of 13</strong> summary numbers backed</span>
+              <span>Green: printed in the report</span>
+              <span>Red: not found, check it yourself</span>
             </div>
           </article>
 
-          <div class="code-card">
-            <span class="label">What the model returns for revenue: a copy, not a calculation</span>
-<pre><code>{
-  <span class="p">"line_item"</span>: <span class="s">"Revenue from operations"</span>,
-  <span class="p">"current_value"</span>: <span class="s">"2,67,021"</span>,
-  <span class="p">"prior_value"</span>: <span class="s">"2,55,324"</span>,
-  <span class="p">"page"</span>: <span class="n">168</span>,
-  <span class="p">"quote"</span>: <span class="s">"Revenue from operations 12 2,67,021 2,55,324"</span>
-}
-<span class="k">verified</span> on p. <span class="n">168</span>, unit <span class="s">"₹ crore"</span> applied in Python</code></pre>
-          </div>
+          <article class="card flag-card">
+            <div class="flag-head">
+              <span class="sev high">High</span>
+              <h3>Adverse jury verdict for trade secret misappropriation</h3>
+            </div>
+            <blockquote>“…the jury returned an advisory verdict in favour of CSC, finding that the Company misappropriated
+              CSC’s trade secrets…”</blockquote>
+            <p class="flag-src">Red flag, quoted from p. 308</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <div class="scored" aria-labelledby="scored-title">
-      <div class="wrap">
-        <p id="scored-title">Accuracy is measured against the consolidated FY2026 results these companies filed with NSE</p>
-        <ul>
-          <li>TCS</li><li>Infosys</li><li>HCLTech</li><li>Wipro</li><li>Hindustan Unilever</li><li>ITC</li>
-          <li>Asian Paints</li><li>Maruti Suzuki</li><li>Sun Pharma</li><li>Titan</li><li>UltraTech Cement</li>
-        </ul>
-      </div>
-    </div>
-
-    <section class="band" id="how" aria-labelledby="how-title">
+    <section class="band band-white" id="who" aria-labelledby="who-title">
       <div class="wrap">
         <div class="band-head">
-          <h2 id="how-title">The model reads. Code checks.</h2>
-          <p>Language models summarise reports well and invent numbers just as fluently. FinLens gives the model one narrow job,
-            copying figures exactly as printed, and hands everything that can be checked to deterministic code.</p>
+          <h2 id="who-title">Who it's for</h2>
+          <p>Annual reports run to 300 pages or more. FinLens finds what matters and shows you where it came from.</p>
+        </div>
+        <div class="uses">
+          <article class="card use">
+            <h3>Investors doing their homework</h3>
+            <p>Before you buy a stock, see how the company actually did, what the risks are and what management left in the fine print.</p>
+            <p class="ask">“Is there any significant litigation?”</p>
+          </article>
+          <article class="card use">
+            <h3>Students and CA, CFA or MBA aspirants</h3>
+            <p>Learn from real statements. See how revenue, profit and cash flow connect, and practise on a ready-made Excel model.</p>
+            <p class="ask">“Explain ROCE vs ROE with an example”</p>
+          </article>
+          <article class="card use">
+            <h3>Analysts and consultants</h3>
+            <p>Get a first read of a company in minutes instead of hours, with every figure linked to its page for your own checks.</p>
+            <p class="ask">“What drove the change in revenue?”</p>
+          </article>
+          <article class="card use">
+            <h3>Anyone planning their money</h3>
+            <p>Ask the finance assistant about loans, SIPs, retirement and returns. The maths is done by calculators, not guessed.</p>
+            <p class="ask">“What EMI will I pay on a ₹50 lakh loan at 8.5% for 20 years?”</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="get" aria-labelledby="get-title">
+      <div class="wrap">
+        <div class="band-head">
+          <h2 id="get-title">What you get from one report</h2>
+          <p>Everything comes from the company's consolidated statements, the figures for the whole group.</p>
+        </div>
+        <div class="features">
+          <article class="card feature">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 14l2 2 4-4"/></svg></div>
+            <h3>Key figures for two years</h3>
+            <p>Revenue, profit, EPS, assets, equity, cash, cash flow and capex, with growth and margins worked out for you.</p>
+          </article>
+          <article class="card feature">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 10h14M5 14h9M5 18h6"/></svg></div>
+            <h3>A summary in plain English</h3>
+            <p>The headline, what went well and what to watch, each line pointing to the page it came from.</p>
+          </article>
+          <article class="card feature">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></div>
+            <h3>Red flags, quoted</h3>
+            <p>Litigation, audit issues, impairments, dependence on a few customers, rated by severity and quoted word for word.</p>
+          </article>
+          <article class="card feature">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div>
+            <h3>Ask the report</h3>
+            <p>Ask anything about the company and get an answer with the pages it used, so you can read the original.</p>
+          </article>
+          <article class="card feature">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg></div>
+            <h3>An Excel model to download</h3>
+            <p>Key figures, ratios, five-year projections and a DCF with formulas you can change, plus the full statements.</p>
+          </article>
+          <article class="card feature">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg></div>
+            <h3>A finance assistant</h3>
+            <p>Thirteen calculators, from EMI and SIP to IRR and NPV, and plain explanations of 63 finance terms.</p>
+          </article>
+          <article class="card feature">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3>The source behind every number</h3>
+            <p>Pick any figure to open the report page it came from, with the number highlighted.</p>
+          </article>
+          <article class="card feature">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1018 0 9 9 0 00-18 0"/><path d="M12 7v5l3 3"/></svg></div>
+            <h3>Ready in minutes</h3>
+            <p>A 300-page report usually takes a couple of minutes. Reports you've opened before load instantly.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-white" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="band-head">
+          <h2 id="how-title">How to use it</h2>
+          <p>Four steps, from a company name to your own conclusions.</p>
         </div>
         <ol class="steps">
           <li>
-            <h3>Find the statements</h3>
-            <p>Keyword and semantic search over the report's pages, steered to the consolidated statements, never the standalone ones.</p>
-            <span class="who code">code</span>
+            <h3>Choose the report</h3>
+            <p>Type the company's NSE symbol, such as TCS or MARUTI, and pick the year. Or upload the annual report PDF yourself.</p>
           </li>
           <li>
-            <h3>Copy the figures</h3>
-            <p>The model copies each figure as printed, with its page and a verbatim quote. It never converts units or calculates.</p>
-            <span class="who">model</span>
+            <h3>Let FinLens read it</h3>
+            <p>It finds the consolidated statements, pulls out the figures and writes the summary and red flags.</p>
           </li>
           <li>
-            <h3>Check every figure</h3>
-            <p>Code confirms each value is on its page, applies ₹ crore or lakh, computes ratios and tests Assets = Liabilities + Equity.</p>
-            <span class="who code">code</span>
+            <h3>Review the results</h3>
+            <p>Start with the summary. Green numbers are printed in the report; open any figure to see its page.</p>
           </li>
           <li>
-            <h3>Explain, then check again</h3>
-            <p>The model writes the summary, red flags and answers. Every number in them is matched to the report; anything else turns red.</p>
-            <span class="who">model, then code</span>
+            <h3>Go deeper</h3>
+            <p>Ask your own questions, read each red flag in full, and download the Excel model to work on.</p>
           </li>
         </ol>
       </div>
     </section>
 
-    <section class="band band-white" id="features" aria-labelledby="features-title">
-      <div class="wrap">
+    <section class="band" id="trust" aria-labelledby="trust-title">
+      <div class="wrap trust">
         <div class="band-head">
-          <h2 id="features-title">What you get from one report</h2>
-          <p>Upload any text-based annual report PDF, type an NSE symbol to fetch it, or open a pre-analysed sample.</p>
+          <h2 id="trust-title">Numbers you can check</h2>
+          <p>AI tools are good at reading and bad at being exact. FinLens checks every number it shows you against the
+            report, and tells you plainly when it couldn't.</p>
         </div>
-        <div class="features">
-          <article class="card feature">
-            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 14l2 2 4-4"/></svg></div>
-            <h3>Ten key figures, two years</h3>
-            <p>Revenue to capex, each with its page and quote. A figure that isn't on the page is flagged and left out of every ratio.</p>
+        <div class="legend">
+          <article class="card legend-card">
+            <dl>
+              <div><dt><span class="num ok">₹49,210.0 Cr</span></dt><dd>Green: this number is printed in the report, or was calculated from numbers that are.</dd></div>
+              <div><dt><span class="num bad">14.0%</span></dt><dd>Red: FinLens couldn't find this number in the report. Check it before you rely on it.</dd></div>
+              <div><dt><span class="tag">p. 168</span></dt><dd>The page it came from. Open it to see the number highlighted in the original.</dd></div>
+            </dl>
           </article>
-          <article class="card feature">
-            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/><path d="M15.5 12h3"/></svg></div>
-            <h3>Consolidated, not standalone</h3>
-            <p>Indian reports print both. FinLens finds the consolidated statements and shows which pages it used.</p>
+          <article class="card legend-card stat">
+            <p class="big">91.9%</p>
+            <p>of figures matched the companies' own filed results, in a test on the FY2026 annual reports of 11 large
+              Indian companies. When FinLens couldn't find a figure, it said so instead of guessing.</p>
           </article>
-          <article class="card feature">
-            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg></div>
-            <h3>Ratios computed in Python</h3>
-            <p>Growth, margins, ROE, ROA, leverage, cash conversion and free cash flow, from verified figures only.</p>
-          </article>
-          <article class="card feature">
-            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></div>
-            <h3>Red flags with a quote</h3>
-            <p>Litigation, audit issues, impairments, concentration. A flag whose quote isn't in the report is removed and counted.</p>
-          </article>
-          <article class="card feature">
-            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div>
-            <h3>Ask the report</h3>
-            <p>Answers cite the pages they used. Numbers are checked, and a citation to a page it never read is called out.</p>
-          </article>
-          <article class="card feature">
-            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg></div>
-            <h3>Excel starter model</h3>
-            <p>Key figures, live-formula ratios, five-year projections, a DCF and the full statements line by line, each value checked.</p>
-          </article>
-          <article class="card feature">
-            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div>
-            <h3>Finance assistant</h3>
-            <p>EMI, SIP, CAGR, IRR, NPV and eight more calculators in code, plus a 63-concept glossary. Answers are number-checked too.</p>
-          </article>
-          <article class="card feature">
-            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>
-            <h3>Private mode</h3>
-            <p>Run the same analysis on a local model with Ollama. Nothing leaves your computer, and it never falls back to the cloud.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="band" id="evaluation" aria-labelledby="eval-title">
-      <div class="wrap">
-        <div class="band-head">
-          <h2 id="eval-title">Measured, not claimed</h2>
-          <p>FinLens reads each annual report PDF the way a person would. Every extracted figure is then compared with the value
-            the company filed in machine-readable XBRL, within 0.5%.</p>
-        </div>
-        <div class="eval-grid">
-          <article class="card eval-card">
-            <h3>Indian annual reports</h3>
-            <p class="note">FY2026 consolidated results filed with NSE, 11 companies, 99 figures. Before and after the fixes found on the first run.</p>
-            <table>
-              <thead><tr><th scope="col">Figure</th><th class="v" scope="col">Before</th><th class="v" scope="col">After</th></tr></thead>
-              <tbody>
-                <tr class="key"><td>All figures</td><td class="v">84.7%</td><td class="v">91.9%</td></tr>
-                <tr><td>Precision of “verified”</td><td class="v">92.4%</td><td class="v">98.9%</td></tr>
-                <tr><td>Revenue from operations<span class="bar"><i style="width:100%"></i></span></td><td class="v">87.5%</td><td class="v">100%</td></tr>
-                <tr><td>Profit attributable to owners<span class="bar"><i style="width:100%"></i></span></td><td class="v">87.5%</td><td class="v">100%</td></tr>
-                <tr><td>Diluted EPS<span class="bar"><i style="width:100%"></i></span></td><td class="v">75.0%</td><td class="v">100%</td></tr>
-                <tr><td>Total assets, equity, cash, operating cash flow<span class="bar"><i style="width:100%"></i></span></td><td class="v">100%</td><td class="v">100%</td></tr>
-                <tr><td>Capex<span class="bar"><i style="width:90.9%"></i></span></td><td class="v">75.0%</td><td class="v">90.9%</td></tr>
-                <tr><td>Total liabilities<span class="bar low"><i style="width:36.4%"></i></span></td><td class="v">37.5%</td><td class="v">36.4%</td></tr>
-              </tbody>
-            </table>
-            <ul class="misses">
-              <li><strong>Total liabilities</strong> is most of what's left: Indian balance sheets print no such line, only current and non-current subtotals. FinLens reports it as not found rather than adding them up.</li>
-              <li>The first run scored 8 companies and the second 11, because the model service was overloaded for some. Model: Gemini 3.5 Flash-Lite.</li>
-            </ul>
-          </article>
-
-          <div class="eval-side">
-            <article class="card eval-card">
-              <h3>US 10-K filings</h3>
-              <p class="note">10 companies, 92 figures, against SEC XBRL.</p>
-              <table>
-                <thead><tr><th scope="col">Metric</th><th class="v" scope="col">Before</th><th class="v" scope="col">After</th></tr></thead>
-                <tbody>
-                  <tr class="key"><td>All figures</td><td class="v">94.6%</td><td class="v">100%</td></tr>
-                  <tr><td>Precision of “verified”</td><td class="v">100%</td><td class="v">100%</td></tr>
-                  <tr><td>Figures found</td><td class="v">94.6%</td><td class="v">100%</td></tr>
-                </tbody>
-              </table>
-            </article>
-            <article class="card eval-card">
-              <h3>The number checker</h3>
-              <p class="note">3,000 synthetic statements with planted errors.</p>
-              <table>
-                <tbody>
-                  <tr><td>Small errors (1–3%) caught</td><td class="v">98.6%</td></tr>
-                  <tr><td>Transposed digits, wrong scale, invented %</td><td class="v">100%</td></tr>
-                  <tr class="key"><td>All corrupted numbers caught</td><td class="v">99.7%</td></tr>
-                  <tr><td>False alarms on true numbers</td><td class="v">0.02%</td></tr>
-                </tbody>
-              </table>
-            </article>
-          </div>
         </div>
       </div>
     </section>
@@ -256,86 +230,118 @@
     <section class="band band-white" id="samples" aria-labelledby="samples-title">
       <div class="wrap">
         <div class="band-head">
-          <h2 id="samples-title">Three reports, already analysed</h2>
-          <p>These open instantly in the app with no AI calls. Each FY2025-26 report was downloaded from NSE and analysed from its consolidated statements.</p>
+          <h2 id="samples-title">Try it on a sample</h2>
+          <p>Three FY2025-26 annual reports are ready to open, with no waiting.</p>
         </div>
         <div class="samples">
           <article class="card sample">
             <h3>Maruti Suzuki</h3>
-            <p class="sub">270 pages, automobiles</p>
-            <dl>
-              <dt>Key figures verified</dt><dd>9 / 9</dd>
-              <dt>Summary numbers backed</dt><dd>12 / 12</dd>
-              <dt>Statement values verified</dt><dd>247 / 247</dd>
-              <dt>Assets = Liabilities + Equity</dt><dd><span class="tag">passes</span></dd>
-            </dl>
+            <p class="sub">Automobiles, 270 pages</p>
+            <ul class="sample-facts">
+              <li>9 of 10 key figures found, each on its page</li>
+              <li>Summary with 12 numbers, all found</li>
+              <li>No red flags raised</li>
+            </ul>
+            <a class="btn btn-ghost" href="#start" data-app-link>Open the sample</a>
           </article>
           <article class="card sample">
             <h3>Infosys</h3>
-            <p class="sub">384 pages, IT services</p>
-            <dl>
-              <dt>Key figures verified</dt><dd>8 / 8</dd>
-              <dt>Summary numbers backed</dt><dd>7 / 7</dd>
-              <dt>Statement values verified</dt><dd>256 / 264</dd>
-              <dt>Assets = Liabilities + Equity</dt><dd><span class="tag skip">skipped: no total line</span></dd>
-            </dl>
+            <p class="sub">IT services, 384 pages</p>
+            <ul class="sample-facts">
+              <li>8 of 10 key figures found, each on its page</li>
+              <li>Summary with 7 numbers, all found</li>
+              <li>2 red flags, including a US visa investigation</li>
+            </ul>
+            <a class="btn btn-ghost" href="#start" data-app-link>Open the sample</a>
           </article>
           <article class="card sample">
             <h3>TCS</h3>
-            <p class="sub">361 pages, IT services</p>
-            <dl>
-              <dt>Key figures verified</dt><dd>8 / 8</dd>
-              <dt>Summary numbers backed</dt><dd>12 / 13</dd>
-              <dt>Statement values verified</dt><dd>285 / 307</dd>
-              <dt>Assets = Liabilities + Equity</dt><dd><span class="tag skip">skipped: no total line</span></dd>
-            </dl>
+            <p class="sub">IT services, 361 pages</p>
+            <ul class="sample-facts">
+              <li>8 of 10 key figures found, each on its page</li>
+              <li>Summary with 13 numbers, one shown in red</li>
+              <li>1 red flag: a trade-secret jury verdict</li>
+            </ul>
+            <a class="btn btn-ghost" href="#start" data-app-link>Open the sample</a>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="band" id="run" aria-labelledby="run-title">
+    <section class="band" id="privacy" aria-labelledby="privacy-title">
       <div class="wrap">
         <div class="band-head">
-          <h2 id="run-title">Run it yourself</h2>
-          <p>Python 3.12, a free Gemini API key for cloud mode, or Ollama for private mode.</p>
+          <h2 id="privacy-title">Your reports, your choice</h2>
+          <p>Choose where the AI runs each time you use FinLens.</p>
         </div>
         <div class="modes-grid">
-          <article class="card modes">
-            <table>
-              <thead><tr><th scope="col"></th><th scope="col">Cloud</th><th scope="col">Private</th></tr></thead>
-              <tbody>
-                <tr><td>Where the AI runs</td><td>Google Gemini</td><td>Your computer, via Ollama</td></tr>
-                <tr><td>Report text and questions</td><td>Sent to Gemini</td><td>Never leave the machine</td></tr>
-                <tr><td>If the AI is unavailable</td><td>An error message</td><td>Setup instructions; no cloud fallback</td></tr>
-                <tr><td>Good for</td><td>Public reports</td><td>Confidential reports</td></tr>
-              </tbody>
-            </table>
+          <article class="card mode">
+            <h3>Online</h3>
+            <p>Fast and the most accurate. The report text and your questions are sent to Google's Gemini to be analysed.
+              Best for public annual reports.</p>
           </article>
-          <div class="run">
-<pre><code><span class="c"># install and start</span>
-pip install -r requirements.txt
-cp .env.example .env        <span class="c"># add GEMINI_API_KEY</span>
-streamlit run app.py
-
-<span class="c"># private mode</span>
-ollama pull qwen2.5:3b
-ollama pull nomic-embed-text
-
-<span class="c"># measure it on Indian companies</span>
-python -m eval.run_eval_india</code></pre>
-          </div>
+          <article class="card mode">
+            <h3>On your computer</h3>
+            <p>Run FinLens with a local AI model and nothing leaves your machine. Slower and less accurate on an ordinary
+              laptop, but private. Best for confidential documents.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="closing band-white" aria-labelledby="closing-title">
+    <section class="band band-white" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq-wrap">
+        <div class="band-head">
+          <h2 id="faq-title">Questions</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Which reports work?</summary>
+            <p>Annual reports of Indian listed companies, as text PDFs of up to 600 pages, from manufacturing, IT, FMCG,
+              pharma, auto and other non-financial sectors. US companies' 10-K filings work too. Scanned PDFs (images of
+              pages) can't be read yet.</p>
+          </details>
+          <details>
+            <summary>Does it work for banks and insurers?</summary>
+            <p>Not well yet. Banks, NBFCs and insurers lay out their statements differently, so FinLens warns you when a
+              report looks like one and some figures may be missing.</p>
+          </details>
+          <details>
+            <summary>How long does an analysis take?</summary>
+            <p>Usually a couple of minutes for a full annual report. Samples and reports you've opened before load instantly.</p>
+          </details>
+          <details>
+            <summary>What should I do when a number is red?</summary>
+            <p>Treat it as unconfirmed. FinLens couldn't find it in the report, so look it up yourself before you rely on it.
+              Key figures that can't be found are never used in any calculation.</p>
+          </details>
+          <details>
+            <summary>Is my report stored anywhere?</summary>
+            <p>Online, the report text is sent to Google's Gemini to be analysed, and the result is kept so the same report
+              opens instantly next time. On your computer, with a local model, nothing leaves your machine.</p>
+          </details>
+          <details>
+            <summary>Will it tell me whether to buy a stock?</summary>
+            <p>No. FinLens explains what a report says and where it says it. It doesn't give buy, sell or hold
+              recommendations, price targets or personal financial advice.</p>
+          </details>
+          <details>
+            <summary>Does it cost anything?</summary>
+            <p>The preview is free. There's a daily limit on new analyses; the sample reports are always available.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" id="start" aria-labelledby="start-title">
       <div class="wrap">
-        <h2 id="closing-title">Read the report. Trust the numbers you can check.</h2>
+        <div>
+          <h2 id="start-title">Read your next annual report with FinLens.</h2>
+          <p class="soon" data-soon>FinLens is opening soon. Until then, the samples above show what you'll get.</p>
+        </div>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="https://github.com/Vinit230606/finlens">View on GitHub
+          <a class="btn btn-primary" href="#samples" data-app-link data-soon-href="#samples">Analyse a report
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
-          <a class="btn btn-ghost" href="https://github.com/Vinit230606/finlens#-evaluation">Read the full evaluation</a>
         </div>
       </div>
     </section>
@@ -343,23 +349,31 @@ python -m eval.run_eval_india</code></pre>
 
   <footer>
     <div class="wrap">
-      <p>FinLens is a research and education tool. Figures are extracted automatically and may be wrong. Nothing here is investment, tax or financial advice.</p>
+      <p>FinLens is a research and education tool. Figures are extracted automatically and may be wrong. Nothing here is
+        investment, tax or financial advice.</p>
       <nav aria-label="Footer">
-        <a href="https://github.com/Vinit230606/finlens">Source</a>
-        <a href="#evaluation">Evaluation</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/Vinit230606/finlens">Source code</a>
       </nav>
     </div>
   </footer>
 
   <script>
-    // One load sequence: the numbers in the hero card are "checked" one after another.
+    // The app's address. Leave empty until the app is live: every "Analyse a report" / "Open the sample" link then
+    // leads to the "opening soon" section. Once set, they all open the app and the notice disappears.
+    var APP_URL = "";
+
     (function () {
+      if (APP_URL) {
+        document.querySelectorAll("[data-app-link]").forEach(function (a) { a.href = APP_URL; });
+        document.querySelectorAll("[data-soon]").forEach(function (el) { el.hidden = true; });
+      }
+      // One load sequence: the numbers in the hero card are checked one after another.
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduce) return;
       document.documentElement.classList.add("js");
-      var items = document.querySelectorAll(".claims li");
-      items.forEach(function (li, i) {
-        setTimeout(function () { li.classList.add("done"); }, 600 + i * 400);
+      document.querySelectorAll(".claims li").forEach(function (li, i) {
+        setTimeout(function () { li.classList.add("done"); }, 600 + i * 450);
       });
     })();
   </script>
