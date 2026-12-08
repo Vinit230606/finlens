@@ -88,6 +88,7 @@ class GeminiLLM:
         self.daily = daily
         self.wait_for_quota = wait_for_quota
         self.quota_waits = 0
+        self.exhausted: set[str] = set()      # models whose daily quota is used up this session
         self._active = 0
         self.calls = 0
         self.last_model = ""
@@ -108,6 +109,8 @@ class GeminiLLM:
         # rest of the session, or fail the call once the last fallback is busy too.
         for idx in range(len(self.models)):
             model = self.models[idx]
+            if model in self.exhausted:
+                continue
             for attempt in range(3):
                 try:
                     resp = self.client.models.generate_content(model=model, contents=contents, config=cfg)
@@ -115,6 +118,11 @@ class GeminiLLM:
                     return resp
                 except errors.ClientError as e:
                     last = e
+                    if e.code == 429 and "per day" in str(e).lower():
+                        # Daily quota gone (free tier: 20 requests/day on Flash): retrying can't help
+                        # today, so skip this model for the rest of the session.
+                        self.exhausted.add(model)
+                        break
                     if e.code == 429 and attempt < 2:
                         time.sleep(3 * (attempt + 1))
                         continue

@@ -157,7 +157,7 @@ def test_answer_key_override_reading(tmp_path):
 
     root = Path(__file__).resolve().parent.parent
     assert read_rows(root / "eval" / "india_answer_key.csv") == []      # template: comments only
-    assert read_rows(root / "eval" / "india_cases.csv") == []
+    assert all(not r["symbol"].startswith("#") for r in read_rows(root / "eval" / "india_cases.csv"))
     key = tmp_path / "key.csv"
     key.write_text("symbol,metric,value_rupees\n# a comment\nexmp,revenue,48126000000\nEXMP,cash,1200000000\n"
                    "OTHER,revenue,1\n", encoding="utf-8")

@@ -277,6 +277,34 @@ def test_generate_returns_to_preferred_model_after_transient_outage(monkeypatch)
     assert llm.last_model == "best" and used[-1] == "best"
 
 
+def test_generate_skips_models_whose_daily_quota_is_gone(monkeypatch):
+    # Regression (8 Dec India run): the Flash models hit "requests per day ... limit: 20"; every later call
+    # still retried them with 3 s + 6 s sleeps before reaching the model that worked.
+    from types import SimpleNamespace
+
+    from google.genai import errors
+
+    from finlens import llm as llm_mod
+
+    sleeps = []
+    monkeypatch.setattr(llm_mod.time, "sleep", sleeps.append)
+    llm = llm_mod.GeminiLLM(api_key="test-key", models=["flash", "lite"], daily=None)
+    daily = errors.ClientError(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED",
+                                               "message": "Generate content requests per day limit exceeded"}})
+    used = []
+
+    def generate_content(model, contents, config):
+        used.append(model)
+        if model == "flash":
+            raise daily
+        return SimpleNamespace(text="{}")
+
+    llm.client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+    llm._generate("q1", None)
+    llm._generate("q2", None)
+    assert used == ["flash", "lite", "lite"] and sleeps == [] and llm.exhausted == {"flash"}
+
+
 def test_build_retriever_skips_embeddings_over_live_quota(report_pdf):
     doc = load_pdf(report_pdf, "Example")
     calls = []
