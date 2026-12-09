@@ -83,6 +83,23 @@ def test_private_mode_never_falls_back_to_cloud(monkeypatch, tmp_path):
     assert "llm_cloud" not in at.session_state
 
 
+def test_sample_link_opens_that_sample(monkeypatch, tmp_path, report_pdf, fake_llm):
+    # The website's "Open the sample" buttons link to the app with ?sample=<symbol or doc id>.
+    doc = load_pdf(report_pdf, "Example Corp (EXMP) Annual Report FY2024")
+    save_bundle(tmp_path, doc, analyze(doc, fake_llm))
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "")
+    monkeypatch.setattr(config, "SAMPLES_DIR", tmp_path)
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.query_params["sample"] = "exmp"
+    at.run()
+    assert not at.exception, at.exception
+    assert at.header[0].value == "Example Corp (EXMP) Annual Report FY2024"
+    at2 = AppTest.from_file(APP, default_timeout=30)
+    at2.query_params["sample"] = "NOPE"
+    at2.run()
+    assert not at2.exception and "trust the numbers" in at2.header[0].value      # unknown sample: landing page
+
+
 def test_assistant_workspace_without_ai(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "GEMINI_API_KEY", "")
     monkeypatch.setattr(config, "SAMPLES_DIR", tmp_path)

@@ -1,0 +1,208 @@
+{
+ "summary": {
+  "mode": "private",
+  "cases": 15,
+  "tool_selection_pct": 100.0,
+  "numeric_answer_accuracy_pct": 61.5,
+  "answers_with_unbacked_numbers_pct": 6.7,
+  "avg_seconds": 12.7
+ },
+ "rows": [
+  {
+   "q": "What is the EMI on a ₹50 lakh home loan at 8.5% for 20 years?",
+   "expected_tool": "emi",
+   "tools": [
+    "emi",
+    "emi"
+   ],
+   "tool_ok": true,
+   "correct": true,
+   "unbacked": [],
+   "seconds": 12.0,
+   "answer": "The EMI on a ₹50 lakh home loan at 8.5% for 20 years is ₹43,391.16 per month."
+  },
+  {
+   "q": "I borrow 10 lakh for a car at 9% for 5 years. Monthly EMI?",
+   "expected_tool": "emi",
+   "tools": [
+    "emi",
+    "emi"
+   ],
+   "tool_ok": true,
+   "correct": false,
+   "unbacked": [],
+   "seconds": 11.4,
+   "answer": "The monthly EMI for borrowing 10 lakh at 9% for 5 years is ₹2,075.84. The total payment over the tenure will be ₹1,24,550.13, with a total interest of ₹24,550.13."
+  },
+  {
+   "q": "If I invest ₹10,000 a month in a SIP for 10 years at 12%, what will I have?",
+   "expected_tool": "sip_future_value",
+   "tools": [
+    "sip_future_value",
+    "sip_future_value"
+   ],
+   "tool_ok": true,
+   "correct": true,
+   "unbacked": [
+    "₹1,20"
+   ],
+   "seconds": 12.2,
+   "answer": "If you invest ₹10,000 a month in a SIP for 10 years at an annual return of 12%, your future value will be approximately ₹23,23,390.76. This includes your total investments of ₹1,20,0,000 and estimated gains of ₹11,23,390.76."
+  },
+  {
+   "q": "How much monthly SIP do I need to reach ₹1 crore in 15 years assuming 12% returns?",
+   "expected_tool": "required_monthly_sip",
+   "tools": [
+    "required_monthly_sip",
+    "required_monthly_sip"
+   ],
+   "tool_ok": true,
+   "correct": false,
+   "unbacked": [],
+   "seconds": 19.4,
+   "answer": "Sorry, I couldn't put together an answer to that."
+  },
+  {
+   "q": "A stock went from ₹200 to ₹500 in 6 years. What's the CAGR?",
+   "expected_tool": "cagr",
+   "tools": [
+    "cagr",
+    "cagr"
+   ],
+   "tool_ok": true,
+   "correct": true,
+   "unbacked": [],
+   "seconds": 10.9,
+   "answer": "The Compound Annual Growth Rate (CAGR) for the stock price increase from ₹200 to ₹500 in 6 years is approximately 16.5%."
+  },
+  {
+   "q": "What will ₹1 lakh invested once grow to in 10 years at 10% a year?",
+   "expected_tool": "lumpsum_future_value",
+   "tools": [
+    "lumpsum_future_value",
+    "lumpsum_future_value"
+   ],
+   "tool_ok": true,
+   "correct": false,
+   "unbacked": [],
+   "seconds": 11.2,
+   "answer": "₹25,937.42"
+  },
+  {
+   "q": "Something costs ₹50,000 today. With 6% inflation, what will it cost in 10 years?",
+   "expected_tool": "inflation_adjust",
+   "tools": [
+    "inflation_adjust",
+    "inflation_adjust"
+   ],
+   "tool_ok": true,
+   "correct": true,
+   "unbacked": [],
+   "seconds": 11.6,
+   "answer": "With 6% inflation, the cost of ₹50,000 today will be ₹89,542.38 in 10 years."
+  },
+  {
+   "q": "What's the IRR of investing 1,00,000 now and getting 30,000, 40,000, 50,000 over the next 3 years?",
+   "expected_tool": "irr",
+   "tools": [
+    "irr",
+    "irr"
+   ],
+   "tool_ok": true,
+   "correct": false,
+   "unbacked": [],
+   "seconds": 20.3,
+   "answer": "Sorry, I couldn't put together an answer to that."
+  },
+  {
+   "q": "NPV at 10% of -1000 today followed by 300, 400 and 500?",
+   "expected_tool": "npv",
+   "tools": [
+    "npv",
+    "npv"
+   ],
+   "tool_ok": true,
+   "correct": false,
+   "unbacked": [],
+   "seconds": 12.5,
+   "answer": "The Net Present Value (NPV) at a 10% discount rate of the cash flows -1000 (today), 300, 400, and 500 is 197.4. The NPV calculation considers the time value of money and discounts future cash flows to their present value."
+  },
+  {
+   "q": "FD of ₹2 lakh at 7% for 3 years compounded quarterly: maturity value?",
+   "expected_tool": "fd_maturity",
+   "tools": [
+    "fd_maturity",
+    "fd_maturity"
+   ],
+   "tool_ok": true,
+   "correct": true,
+   "unbacked": [],
+   "seconds": 11.1,
+   "answer": "The maturity value of an FD of ₹2 lakh at 7% for 3 years compounded quarterly is ₹246,287.86."
+  },
+  {
+   "q": "My monthly expenses are ₹40,000. How big should my emergency fund be for 6 months?",
+   "expected_tool": "emergency_fund",
+   "tools": [
+    "emergency_fund",
+    "emergency_fund"
+   ],
+   "tool_ok": true,
+   "correct": true,
+   "unbacked": [],
+   "seconds": 10.3,
+   "answer": "Based on your monthly expenses of ₹40,000, your emergency fund should be ₹2,40,000 for 6 months of expenses."
+  },
+  {
+   "q": "I earn ₹1.2 lakh a month and pay EMIs of ₹55,000. Is my debt too high?",
+   "expected_tool": "debt_to_income",
+   "tools": [
+    "debt_to_income",
+    "debt_to_income",
+    "debt_to_income",
+    "debt_to_income"
+   ],
+   "tool_ok": true,
+   "correct": true,
+   "unbacked": [],
+   "seconds": 22.8,
+   "answer": "Based on the debt_to_income tool results, your debt-to-income ratio is 45.8%. Many lenders look for total EMIs below roughly 40-50% of income; lower is safer. Your current ratio is stretched, which means your debt load is higher than what many lenders consider safe. It's important to review your financial situation and consider ways to reduce your debt or increase your income to bring your debt-to-income ratio within a safer range."
+  },
+  {
+   "q": "A share trades at ₹1,500 with EPS of ₹60. What's the P/E?",
+   "expected_tool": "valuation_multiples",
+   "tools": [
+    "valuation_multiples"
+   ],
+   "tool_ok": true,
+   "correct": true,
+   "unbacked": [],
+   "seconds": 7.0,
+   "answer": "The P/E ratio is 25.0."
+  },
+  {
+   "q": "What is ROCE and how is it different from ROE?",
+   "expected_tool": "lookup_concept",
+   "tools": [
+    "lookup_concept"
+   ],
+   "tool_ok": true,
+   "correct": null,
+   "unbacked": [],
+   "seconds": 9.0,
+   "answer": "ROE (Return on Equity) measures how much profit a company generates with the money shareholders have invested. It is calculated as Net profit divided by Average shareholders' equity. On the other hand, ROCE (Return on Capital Employed) evaluates how efficiently a company uses its long-term capital, including both equity and debt. It is calculated as EBIT (Earnings Before Interest and Taxes) divided by Capital employed, where Capital employed is the difference between Total assets and Current liabilities, approximately equal to Equity plus Long-term debt. Thus, ROE focuses on the return for shareholders, while ROCE assesses the overall efficiency of capital utilization."
+  },
+  {
+   "q": "Explain what a promoter pledge is and why it matters.",
+   "expected_tool": "lookup_concept",
+   "tools": [
+    "lookup_concept"
+   ],
+   "tool_ok": true,
+   "correct": null,
+   "unbacked": [],
+   "seconds": 8.7,
+   "answer": "A promoter pledge refers to the act of a company's founders or major shareholders (promoters) securing loans by pledging their shares as collateral. This practice is common in India, especially for start-ups and small businesses. If the share price falls, the lender can sell the pledged shares, which can further depress the share price. This can be a risk for investors and the company's market value. It's important for stakeholders to monitor the level of promoter pledges to assess potential risks to the company's financial health and stock price stability."
+  }
+ ]
+}

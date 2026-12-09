@@ -1,0 +1,191 @@
+{
+ "summary": {
+  "figures_with_ground_truth": 9,
+  "extraction_accuracy_pct": 55.6,
+  "verified_precision_pct": 71.4,
+  "verifier_catch_rate_pct": 0.0,
+  "coverage_pct": 77.8,
+  "per_metric": {
+   "revenue": {
+    "n": 1,
+    "accuracy_pct": 100.0
+   },
+   "net_income": {
+    "n": 1,
+    "accuracy_pct": 100.0
+   },
+   "eps_diluted": {
+    "n": 1,
+    "accuracy_pct": 0.0
+   },
+   "total_assets": {
+    "n": 1,
+    "accuracy_pct": 100.0
+   },
+   "total_liabilities": {
+    "n": 1,
+    "accuracy_pct": 0.0
+   },
+   "total_equity": {
+    "n": 1,
+    "accuracy_pct": 100.0
+   },
+   "cash": {
+    "n": 1,
+    "accuracy_pct": 0.0
+   },
+   "operating_cash_flow": {
+    "n": 1,
+    "accuracy_pct": 100.0
+   },
+   "capex": {
+    "n": 1,
+    "accuracy_pct": 0.0
+   }
+  }
+ },
+ "rows": [
+  {
+   "ticker": "TCS",
+   "metric": "revenue",
+   "truth": 2670210000000.0,
+   "pred": 2670210000000.0,
+   "raw": "2,67,021",
+   "page": 168,
+   "status": "verified",
+   "trusted": true,
+   "retrieval": "hybrid",
+   "model": "qwen2.5:3b",
+   "basis": "consolidated",
+   "correct": true
+  },
+  {
+   "ticker": "TCS",
+   "metric": "operating_income",
+   "truth": null,
+   "pred": 700130000000.0,
+   "raw": "70,013",
+   "page": 168,
+   "status": "verified",
+   "trusted": true,
+   "retrieval": "hybrid",
+   "model": "qwen2.5:3b",
+   "basis": "consolidated",
+   "correct": null
+  },
+  {
+   "ticker": "TCS",
+   "metric": "net_income",
+   "truth": 492100000000.0,
+   "pred": 494540000000.0,
+   "raw": "49,454",
+   "page": 168,
+   "status": "verified",
+   "trusted": true,
+   "retrieval": "hybrid",
+   "model": "qwen2.5:3b",
+   "basis": "consolidated",
+   "correct": true
+  },
+  {
+   "ticker": "TCS",
+   "metric": "eps_diluted",
+   "truth": 136.01,
+   "pred": null,
+   "raw": null,
+   "page": null,
+   "status": "missing",
+   "trusted": false,
+   "retrieval": "hybrid",
+   "model": "qwen2.5:3b",
+   "basis": "consolidated",
+   "correct": false
+  },
+  {
+   "ticker": "TCS",
+   "metric": "total_assets",
+   "truth": 1823720000000.0,
+   "pred": 1823720000000.0,
+   "raw": "1,82,372",
+   "page": 167,
+   "status": "relocated",
+   "trusted": true,
+   "retrieval": "hybrid",
+   "model": "qwen2.5:3b",
+   "basis": "consolidated",
+   "correct": true
+  },
+  {
+   "ticker": "TCS",
+   "metric": "total_liabilities",
+   "truth": 738940000000.0,
+   "pred": null,
+   "raw": null,
+   "page": null,
+   "status": "missing",
+   "trusted": false,
+   "retrieval": "hybrid",
+   "model": "qwen2.5:3b",
+   "basis": "consolidated",
+   "correct": false
+  },
+  {
+   "ticker": "TCS",
+   "metric": "total_equity",
+   "truth": 1084780000000.0,
+   "pred": 1084780000000.0,
+   "raw": "1,08,478",
+   "page": 167,
+   "status": "relocated",
+   "trusted": true,
+   "retrieval": "hybrid",
+   "model": "qwen2.5:3b",
+   "basis": "consolidated",
+   "correct": true
+  },
+  {
+   "ticker": "TCS",
+   "metric": "cash",
+   "truth": 64170000000.0,
+   "pred": 83420000000.0,
+   "raw": "8,342",
+   "page": 167,
+   "status": "relocated",
+   "trusted": true,
+   "retrieval": "hybrid",
+   "model": "qwen2.5:3b",
+   "basis": "consolidated",
+   "correct": false
+  },
+  {
+   "ticker": "TCS",
+   "metric": "operating_cash_flow",
+   "truth": 520940000000.0,
+   "pred": 520940000000.0,
+   "raw": "52,094",
+   "page": 173,
+   "status": "verified",
+   "trusted": true,
+   "retrieval": "hybrid",
+   "model": "qwen2.5:3b",
+   "basis": "consolidated",
+   "correct": true
+  },
+  {
+   "ticker": "TCS",
+   "metric": "capex",
+   "truth": 36700000000.0,
+   "pred": 128450000000.0,
+   "raw": "-12,845",
+   "page": 174,
+   "status": "verified",
+   "trusted": true,
+   "retrieval": "hybrid",
+   "model": "qwen2.5:3b",
+   "basis": "consolidated",
+   "correct": false
+  }
+ ],
+ "mode": "private",
+ "model": "qwen2.5:3b"
+}

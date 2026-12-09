@@ -10,3 +10,4 @@ eval/cache/*
 !eval/cache/.gitkeep
 eval/results/extraction_2*.json
 reports/
+eval/results/*latest.md

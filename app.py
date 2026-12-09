@@ -186,7 +186,31 @@ def highlight_on_page(text: str, raw: str | None) -> str:
 # ==========================================================================
 # Workspace 1: Report analyst
 # ==========================================================================
+def find_sample(key: str, samples: list[dict]) -> dict | None:
+    """A sample by doc_id or company symbol, e.g. ?sample=TCS opens 'Tata Consultancy Services Limited (TCS) ...'."""
+    key = (key or "").strip().upper()
+    if not key:
+        return None
+    for s in samples:
+        if s["doc_id"].upper() == key or f"({key})" in s["title"].upper():
+            return s
+    return None
+
+
+def open_linked_sample() -> None:
+    """Open the sample named in the URL (?sample=TCS) once per session: used by the website's sample links."""
+    key = st.query_params.get("sample")
+    if not key or st.session_state.get("linked_sample") == key:
+        return
+    st.session_state.linked_sample = key
+    s = find_sample(key, list_bundles(config.SAMPLES_DIR))
+    loaded = load_bundle(config.SAMPLES_DIR, s["doc_id"]) if s else None
+    if loaded:
+        set_report(loaded[0], loaded[1], vectors=loaded[2])
+
+
 def report_sidebar() -> None:
+    open_linked_sample()
     with st.sidebar:
         llm = get_llm()
         source = st.radio("Report source",

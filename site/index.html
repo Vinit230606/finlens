@@ -242,7 +242,7 @@
               <li>Summary with 12 numbers, all found</li>
               <li>No red flags raised</li>
             </ul>
-            <a class="btn btn-ghost" href="#start" data-app-link>Open the sample</a>
+            <a class="btn btn-ghost" href="#start" data-app-link data-sample="MARUTI">Open the sample</a>
           </article>
           <article class="card sample">
             <h3>Infosys</h3>
@@ -252,7 +252,7 @@
               <li>Summary with 7 numbers, all found</li>
               <li>2 red flags, including a US visa investigation</li>
             </ul>
-            <a class="btn btn-ghost" href="#start" data-app-link>Open the sample</a>
+            <a class="btn btn-ghost" href="#start" data-app-link data-sample="INFY">Open the sample</a>
           </article>
           <article class="card sample">
             <h3>TCS</h3>
@@ -262,7 +262,7 @@
               <li>Summary with 13 numbers, one shown in red</li>
               <li>1 red flag: a trade-secret jury verdict</li>
             </ul>
-            <a class="btn btn-ghost" href="#start" data-app-link>Open the sample</a>
+            <a class="btn btn-ghost" href="#start" data-app-link data-sample="TCS">Open the sample</a>
           </article>
         </div>
       </div>
@@ -365,7 +365,10 @@
 
     (function () {
       if (APP_URL) {
-        document.querySelectorAll("[data-app-link]").forEach(function (a) { a.href = APP_URL; });
+        document.querySelectorAll("[data-app-link]").forEach(function (a) {
+          var s = a.getAttribute("data-sample");
+          a.href = s ? APP_URL + "?sample=" + encodeURIComponent(s) : APP_URL;
+        });
         document.querySelectorAll("[data-soon]").forEach(function (el) { el.hidden = true; });
       }
       // One load sequence: the numbers in the hero card are checked one after another.
