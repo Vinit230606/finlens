@@ -57,3 +57,29 @@ SAMPLES_DIR = Path(_secret("SAMPLES_DIR", str(ROOT / "samples")))
 CACHE_DIR.mkdir(exist_ok=True)
 
 PIPELINE_VERSION = "1.0"
+
+
+def refresh_from_secrets() -> None:
+    """Re-read Streamlit secrets (called on every app run).
+
+    The values above are read once, when this module is imported. On Streamlit Community Cloud, secrets saved
+    after the app started reach st.secrets but not these constants, so the app kept saying "no key" until a
+    restart. Environment variables still win, as in _secret(); without a secrets file nothing changes.
+    """
+    global GEMINI_API_KEY, GEMINI_MODELS, SEC_USER_AGENT, MAX_CALLS_PER_SESSION, MAX_CALLS_PER_DAY
+    try:
+        import streamlit as st
+
+        secrets = {k: str(v).strip() for k, v in st.secrets.items() if not os.getenv(k)}
+    except Exception:
+        return
+    if secrets.get("GEMINI_API_KEY"):
+        GEMINI_API_KEY = secrets["GEMINI_API_KEY"]
+    if secrets.get("GEMINI_MODELS"):
+        GEMINI_MODELS = [m.strip() for m in secrets["GEMINI_MODELS"].split(",") if m.strip()]
+    if secrets.get("SEC_USER_AGENT"):
+        SEC_USER_AGENT = secrets["SEC_USER_AGENT"]
+    if secrets.get("MAX_CALLS_PER_SESSION", "").isdigit():
+        MAX_CALLS_PER_SESSION = int(secrets["MAX_CALLS_PER_SESSION"])
+    if secrets.get("MAX_CALLS_PER_DAY", "").isdigit():
+        MAX_CALLS_PER_DAY = int(secrets["MAX_CALLS_PER_DAY"])

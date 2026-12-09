@@ -12,6 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from finlens import config, edgar, india
+from finlens import llm as llm_module
 from finlens.documents import Document, load_pdf
 from finlens.assistant import AssistantContext, FinanceAssistant
 from finlens.llm import Budget, BudgetExceeded, GeminiLLM, LLMError, OllamaLLM
@@ -24,6 +25,8 @@ from finlens.statements import statement_stats, transcribe_all
 from finlens.verification import NumberCheck, highlight_html
 
 st.set_page_config(page_title="FinLens · verified annual report analyst", page_icon="📊", layout="wide")
+config.refresh_from_secrets()     # pick up secrets saved after the app started (Streamlit Cloud)
+llm_module.GLOBAL_DAILY.max_calls = config.MAX_CALLS_PER_DAY
 
 st.markdown("""
 <style>

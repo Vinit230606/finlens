@@ -100,6 +100,22 @@ def test_sample_link_opens_that_sample(monkeypatch, tmp_path, report_pdf, fake_l
     assert not at2.exception and "trust the numbers" in at2.header[0].value      # unknown sample: landing page
 
 
+def test_secrets_saved_after_start_are_picked_up(monkeypatch):
+    # Regression (live app, 9 Dec): secrets saved in Streamlit Cloud after the app started never reached
+    # config.GEMINI_API_KEY (read once at import), so the app kept saying "No Gemini key configured".
+    import streamlit as st
+
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "")
+    monkeypatch.setattr(config, "MAX_CALLS_PER_DAY", 500)
+    for k in ("GEMINI_API_KEY", "GEMINI_MODELS", "MAX_CALLS_PER_DAY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(st, "secrets", {"GEMINI_API_KEY": "from-secrets", "GEMINI_MODELS": "a, b",
+                                        "MAX_CALLS_PER_DAY": "200"})
+    config.refresh_from_secrets()
+    assert config.GEMINI_API_KEY == "from-secrets" and config.GEMINI_MODELS == ["a", "b"]
+    assert config.MAX_CALLS_PER_DAY == 200
+
+
 def test_assistant_workspace_without_ai(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "GEMINI_API_KEY", "")
     monkeypatch.setattr(config, "SAMPLES_DIR", tmp_path)
