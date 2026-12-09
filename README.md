@@ -1,6 +1,6 @@
 # 📊 FinLens: verified AI for Indian annual reports
 
-**Website:** https://vinit230606.github.io/finlens/ · **Live app:** _add your Streamlit link here_ · **Stack:** Gemini / local Ollama · hybrid RAG · Streamlit · openpyxl
+**Website:** https://vinit230606.github.io/finlens/ · **Live app:** https://finlens-egewuhlweazygyvvgknpgl.streamlit.app/ · **Stack:** Gemini / local Ollama · hybrid RAG · Streamlit · openpyxl
 
 **Built for Indian annual reports.** LLMs read financial reports well, but they also **invent numbers**, and in
 finance a made-up figure is worse than no answer. FinLens reads an Indian listed company's annual report, extracts
